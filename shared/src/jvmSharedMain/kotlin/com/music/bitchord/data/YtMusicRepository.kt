@@ -36,6 +36,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
+import com.music.bitchord.playback.flow.FlowRadio
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
@@ -696,6 +697,23 @@ object YtMusicRepository {
         call("radio:$videoId:$preferVideo") {
             InnertubeParser.parseWatchQueue(Innertube.next(videoId), preferVideo = preferVideo)
         }
+
+    /**
+     * The radio around [videoId] for My Flow, with the moods YouTube Music
+     * lends that song. [mood] is the code of one of them, for a radio that
+     * keeps to it; such a radio still opens on [videoId], whatever its mood.
+     *
+     * Songs, not videos: a pair comes back as its audio half, and an upload
+     * with none is left out, as in [watchQueue].
+     */
+    suspend fun flowRadio(videoId: String, mood: Char? = null): Result<FlowRadio> = call("flow:$videoId:$mood") {
+        val playlistId = if (mood == null) "RDAMVM$videoId" else "RDATm${mood}v$videoId"
+        val response = Innertube.nextPlaylist(playlistId, videoId)
+        FlowRadio(
+            songs = InnertubeParser.parseWatchQueue(response, preferAudio = true).filterNot { it.isVideo },
+            moods = InnertubeParser.parseRadioMoods(response),
+        )
+    }
 
     /**
      * The page of the artist called exactly [name], or null when there is none.

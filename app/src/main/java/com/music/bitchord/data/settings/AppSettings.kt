@@ -516,6 +516,12 @@ object AppSettings {
     /** Keep playing similar music once the queue runs out. */
     val autoplay = MutableStateFlow(true)
 
+    /** My Flow: the part of discoveries, from 0 (only known songs) to 1. */
+    val flowShare = MutableStateFlow(0.4f)
+
+    /** My Flow: the key of the mood asked for, see `FlowMood`. */
+    val flowMood = MutableStateFlow("tout")
+
     /** Automatically resume playback when a Bluetooth audio device connects. */
     val autoPlayOnBluetoothConnection = MutableStateFlow(false)
 
@@ -1312,6 +1318,8 @@ object AppSettings {
             AppFont.valueOf(prefs.getString(KEY_APP_FONT, null) ?: AppFont.DEFAULT.name)
         }.getOrDefault(AppFont.DEFAULT)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
+        flowShare.value = prefs.getFloat(KEY_FLOW_SHARE, 0.4f).coerceIn(0f, 1f)
+        flowMood.value = prefs.getString(KEY_FLOW_MOOD, null) ?: "tout"
         autoPlayOnBluetoothConnection.value = prefs.getBoolean(KEY_AUTO_PLAY_ON_BLUETOOTH_CONNECTION, false)
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, Player.REPEAT_MODE_OFF)
@@ -1575,6 +1583,16 @@ object AppSettings {
     fun setAutoplay(value: Boolean) {
         autoplay.value = value
         prefs.edit().putBoolean(KEY_AUTOPLAY, value).apply()
+    }
+
+    fun setFlowShare(value: Float) {
+        flowShare.value = value.coerceIn(0f, 1f)
+        prefs.edit().putFloat(KEY_FLOW_SHARE, flowShare.value).apply()
+    }
+
+    fun setFlowMood(key: String) {
+        flowMood.value = key
+        prefs.edit().putString(KEY_FLOW_MOOD, key).apply()
     }
 
     fun setAutoPlayOnBluetoothConnection(value: Boolean) {
@@ -2881,6 +2899,8 @@ object AppSettings {
     private const val KEY_THEME = "theme_mode"
     private const val KEY_APP_FONT = "app_font"
     private const val KEY_AUTOPLAY = "autoplay"
+    private const val KEY_FLOW_SHARE = "flow_share"
+    private const val KEY_FLOW_MOOD = "flow_mood"
     private const val KEY_AUTO_PLAY_ON_BLUETOOTH_CONNECTION = "auto_play_on_bluetooth_connection"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
     private const val KEY_REPEAT_MODE = "repeat_mode"

@@ -89,6 +89,11 @@ import com.music.bitchord.playback.cast.Speakers
 import com.music.bitchord.playback.cast.CastStream
 import com.music.bitchord.playback.audio.PrecisionAudioSink
 import com.music.bitchord.playback.dsd.DsdExtractorsFactory
+import com.music.bitchord.playback.flow.FlowController
+import com.music.bitchord.playback.flow.FlowPlayback
+import com.music.bitchord.playback.flow.Leaving
+import com.music.bitchord.playback.flow.PlayerFlowQueue
+import com.music.bitchord.playback.flow.onDiscontinuity
 import com.music.bitchord.playback.audio.DirectAudioProbe
 import com.music.bitchord.playback.audio.OutputNegotiator
 import com.music.bitchord.playback.audio.PcmEncoding
@@ -256,6 +261,10 @@ const val ACTION_SWAP_TO_VERSION = "com.music.bitchord.action.SWAP_TO_VERSION"
 /** Session commands bracketing an explicit radio queue replacement. */
 const val ACTION_BEGIN_RADIO_QUEUE = "com.music.bitchord.action.BEGIN_RADIO_QUEUE"
 const val ACTION_COMMIT_RADIO_QUEUE = "com.music.bitchord.action.COMMIT_RADIO_QUEUE"
+
+/** Session commands behind My Flow's two settings, the share of discoveries and the mood. */
+const val ACTION_FLOW_REFILL = "com.music.bitchord.action.FLOW_REFILL"
+const val ACTION_FLOW_RESET = "com.music.bitchord.action.FLOW_RESET"
 
 /** Session command behind the player menu's "Upgrade quality". */
 const val ACTION_UPGRADE_QUALITY = "com.music.bitchord.action.UPGRADE_QUALITY"
@@ -1031,6 +1040,18 @@ class PlaybackService : MediaLibraryService() {
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
+    /** Keeps My Flow going, and notes what is listened to or skipped. */
+    private val flow = FlowPlayback(
+        scope = scope,
+        queue = PlayerFlowQueue(
+            player = { player },
+            isPlaying = { if (speakers.active) speakers.playWhenReady else it.playWhenReady },
+            isOffLimits = { ListenTogether.state.value.inParty || isQueueUndoRestoring(it as ExoPlayer) },
+            isBlending = { crossfade?.isTransitioning() == true || versionSwapJob?.isActive == true },
+        ),
+        source = FlowController,
+    )
+
     /** Canonical context owner for the active local bounded album/playlist. */
     private val boundedContextRegistry = ContextRegistry { snapshot ->
         scope.launch {
@@ -1119,6 +1140,8 @@ class PlaybackService : MediaLibraryService() {
     private val swapToVersionCommand = SessionCommand(ACTION_SWAP_TO_VERSION, Bundle.EMPTY)
     private val beginRadioQueueCommand = SessionCommand(ACTION_BEGIN_RADIO_QUEUE, Bundle.EMPTY)
     private val commitRadioQueueCommand = SessionCommand(ACTION_COMMIT_RADIO_QUEUE, Bundle.EMPTY)
+    private val flowRefillCommand = SessionCommand(ACTION_FLOW_REFILL, Bundle.EMPTY)
+    private val flowResetCommand = SessionCommand(ACTION_FLOW_RESET, Bundle.EMPTY)
     private val upgradeQualityCommand = SessionCommand(ACTION_UPGRADE_QUALITY, Bundle.EMPTY)
     private val swapVersionCommand = SessionCommand(ACTION_SWAP_VERSION, Bundle.EMPTY)
     private val queueDragCommand = SessionCommand(ACTION_QUEUE_DRAG, Bundle.EMPTY)
@@ -1288,6 +1311,8 @@ class PlaybackService : MediaLibraryService() {
             // the last thing that happens before the process goes idle.
             if (isPlaying) prefetchAround(exoPlayer) else cancelPrefetch()
             if (isPlaying) lookForBetterCopy(exoPlayer)
+            // A flow restored at launch, or one left paused, fills up once it plays.
+            if (isPlaying) flow.topUp()
             updateSmartBufferHold(exoPlayer)
             // Buffering begins when the track actually plays, not when it is
             // merely cued: a paused queue restored at boot should not spend
@@ -1385,6 +1410,9 @@ class PlaybackService : MediaLibraryService() {
             reason: Int,
         ) {
             val exoPlayer = player ?: return
+            // A receiver moves on by itself, and the phone follows with a seek
+            // that looks like a press on Next: nothing is learned from those.
+            if (!speakers.active) flow.onDiscontinuity(oldPosition, newPosition, reason)
             if (reason == Player.DISCONTINUITY_REASON_SEEK) {
                 invalidateQueueUndo()
                 lastSeekAt = SystemClock.elapsedRealtime()
@@ -1528,6 +1556,7 @@ class PlaybackService : MediaLibraryService() {
                 // a full, deliberate listen is the one recorded as abandoned.
                 PlaybackTracker.onPlaybackFinished(lastPositionSeconds)
                 lastPositionSeconds = 0
+                exoPlayer.currentMediaItem?.toSong()?.let { flow.onLeft(it, Leaving.FINISHED, 0L, 0L) }
                 // The last track finished with nothing after it, so no
                 // transition will ever close it out. Scrobble it now.
                 val lastSong = listenBrainzSong
@@ -1844,6 +1873,12 @@ class PlaybackService : MediaLibraryService() {
                     refreshCustomLayouts()
                     publishWidgetState()
                 }
+        }
+        scope.launch {
+            // Read from the disk first, so that the first value is the list as
+            // it was and not a list of songs disliked just now.
+            val avoid = FlowController.avoid()
+            FlowController.avoided.collect { flow.onAvoided(avoid) }
         }
         // A device file's heart, liked from the app, the notification or a widget.
         scope.launch {
@@ -2511,6 +2546,7 @@ class PlaybackService : MediaLibraryService() {
         cast = speakers,
         onShuffleRequest = ::toggleShuffleFromSession,
         onLockedRefusal = ::reportPartyLocked,
+        onSongPicked = flow::ignoreNextLeaving,
     ) { lastPublishedSubtitle }
 
     /**
@@ -4400,6 +4436,7 @@ class PlaybackService : MediaLibraryService() {
     private fun loadAutoplayForCurrentTrack() {
         val exoPlayer = player ?: return
         if (isQueueUndoRestoring(exoPlayer)) return
+        if (flow.topUp()) return
         val party = ListenTogether.state.value
         if (!autoplayEnabled(party) ||
             exoPlayer.repeatMode == Player.REPEAT_MODE_ALL ||
@@ -4586,6 +4623,7 @@ class PlaybackService : MediaLibraryService() {
     private fun refreshAutoplayIfQueueEmpty() {
         val exoPlayer = player ?: return
         if (isQueueUndoRestoring(exoPlayer)) return
+        if (flow.topUp()) return
         val aheadNow = (exoPlayer.currentMediaItemIndex + 1 until exoPlayer.mediaItemCount)
             .count { exoPlayer.getMediaItemAt(it).fromAutoplay }
         // Removing some of AutoPlay's tracks leaves a non-empty tail, which the
@@ -4776,6 +4814,11 @@ class PlaybackService : MediaLibraryService() {
         adoptFormatOf(incoming)
 
         switchSessionPlayer(incoming, requireNotNull(crossfade))
+
+        // Not when the outgoing player had already run on into this song by
+        // itself: that end was noted as it happened.
+        outgoing.currentMediaItem?.takeIf { it.mediaId != incoming.currentMediaItem?.mediaId }
+            ?.let { flow.onLeft(it.toSong(), Leaving.FINISHED, 0L, 0L) }
 
         // The queue moving on used to arrive here as an item transition on the
         // one player that owned the queue. It cannot any more — the incoming
@@ -6016,6 +6059,7 @@ class PlaybackService : MediaLibraryService() {
             return
         }
         TrackLog.w("BitChord", "$reason — skipping to the next track", about = mediaId)
+        flow.ignoreNextLeaving()
         exoPlayer.seekToNextMediaItem()
         // No play() here: an error does not clear playWhenReady, so prepare()
         // resumes exactly as far as the listener had asked for. Calling play()
@@ -9986,6 +10030,8 @@ class PlaybackService : MediaLibraryService() {
         private val onShuffleRequest: () -> Unit,
         /** A locked listener's action was refused here; tell them why. */
         private val onLockedRefusal: () -> Unit,
+        /** A song picked in the queue is about to be moved next to the current one, then played. */
+        private val onSongPicked: () -> Unit,
         private val getSubtitle: () -> String?,
     ) : ForwardingPlayer(player), CastSink {
 
@@ -10535,6 +10581,7 @@ class PlaybackService : MediaLibraryService() {
             // in particular, bypassed USER_QUEUE rows are re-pinned after the
             // target rather than left behind the playhead, where
             // [QueueCoordinator.consumePlayedUserQueue] would delete them.
+            if (mediaItemIndex != wrappedPlayer.currentMediaItemIndex + 1) onSongPicked()
             QueueCoordinator.jumpToQueueItem(
                 wrappedPlayer,
                 mediaItemIndex,
@@ -10554,6 +10601,7 @@ class PlaybackService : MediaLibraryService() {
             if (index !in 0 until wrappedPlayer.currentMediaItemIndex) return false
             onUserIntent()
             crossfade.onSkipRequested()
+            onSongPicked()
             return QueueCoordinator.replayFromHistory(wrappedPlayer, index)
         }
 
@@ -10635,6 +10683,8 @@ class PlaybackService : MediaLibraryService() {
                 .add(swapToVersionCommand)
                 .add(beginRadioQueueCommand)
                 .add(commitRadioQueueCommand)
+                .add(flowRefillCommand)
+                .add(flowResetCommand)
                 .add(upgradeQualityCommand)
                 .add(swapVersionCommand)
                 .add(queueDragCommand)
@@ -10709,6 +10759,8 @@ class PlaybackService : MediaLibraryService() {
                 ACTION_SWAP_TO_VERSION -> swapCurrentToVersion(args)
                 ACTION_BEGIN_RADIO_QUEUE -> beginRadioQueue()
                 ACTION_COMMIT_RADIO_QUEUE -> player?.let(::saveQueueSnapshotImmediately)
+                ACTION_FLOW_REFILL -> flow.onShareChanged()
+                ACTION_FLOW_RESET -> flow.onMoodChanged()
                 ACTION_UPGRADE_QUALITY -> upgradeQualityNow()
                 ACTION_SWAP_VERSION -> {
                     val bundle = args.getBundle(EXTRA_SWAP_MEDIA_ITEM)

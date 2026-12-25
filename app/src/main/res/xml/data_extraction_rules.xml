@@ -28,6 +28,8 @@
         <!-- Other devices' listening and what this one last uploaded: Drive sync's, and re-fetched from Drive. -->
         <exclude domain="file" path="listening-peers/" />
         <exclude domain="file" path="listening-synced/" />
+        <!-- My Flow: what is listened to and disliked stays on this phone, or goes straight to the next one. -->
+        <exclude domain="file" path="flux/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="bitchord_auth.xml" />
