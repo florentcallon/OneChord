@@ -664,12 +664,13 @@ private const val STATION_PERIOD_MS = 9_000
  * off or [LocalArtworkScrolling] says a scroll is on, and carried on from
  * there after: a loop that went back to its first frame at every scroll would
  * jump. Read it only inside a draw lambda: then a frame of the loop costs a
- * redraw of that one canvas and never a recomposition.
+ * redraw of that one canvas and never a recomposition. It also holds while not
+ * [playing], for a card that only moves with its music.
  */
 @Composable
-private fun loopPhase(periodMs: Int): State<Float> {
+internal fun loopPhase(periodMs: Int, playing: Boolean = true): State<Float> {
     val phase = remember { mutableFloatStateOf(0f) }
-    val running = LocalArtworkMotion.current
+    val running = LocalArtworkMotion.current && playing
     val scrolling = LocalArtworkScrolling.current
     LaunchedEffect(running, periodMs, scrolling) {
         if (!running) return@LaunchedEffect
@@ -705,9 +706,9 @@ private fun loopPhase(periodMs: Int): State<Float> {
  * changed. As a layer it is one texture, and a frame of the loop itself redraws
  * this canvas without re-recording the card around it.
  */
-private val RetainedArt = Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+internal val RetainedArt = Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
 
-private fun wave(phase: Float, offset: Float): Float = sin(2f * PI.toFloat() * (phase + offset))
+internal fun wave(phase: Float, offset: Float): Float = sin(2f * PI.toFloat() * (phase + offset))
 
 /**
  * Whatever a canvas can work out once per size rather than once per frame —

@@ -237,6 +237,7 @@
         <item quantity="one">%1$d élément</item>
         <item quantity="other">%1$d éléments</item>
     </plurals>
+    <string name="top_pick_made_for_you">Fait pour toi</string>
     <string name="flow_title">Mon flux</string>
     <string name="flow_endless">Sans fin, à partir des titres que tu connais.</string>
     <plurals name="flow_endless_from">
