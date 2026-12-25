@@ -1,7 +1,9 @@
 package com.music.bitchord.playback.flow
 
 import com.music.bitchord.data.model.ArtistRef
+import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.LikeStatus
+import com.music.bitchord.data.model.ShelfItem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -80,5 +82,42 @@ class AvoidTest {
     fun forgottenRatingsLeaveTheListAlone() {
         val a = Avoid().apply { setSong(song("old"), true) }
         assertEquals(emptyMap(), a.changesFrom(emptyMap()))
+    }
+
+    @Test
+    fun homeLosesTheCardsOfWhatIsAvoided() {
+        fun card(title: String, by: String, videoId: String? = null, browseId: String? = null) =
+            ShelfItem(title, by, thumbnailUrl = null, videoId = videoId, browseId = browseId)
+        val kept = card("Phare", "Song • Sacha", videoId = "p")
+        val shelves = listOf(
+            HomeShelf("Mélange", listOf(
+                card("Rengaine", "Zoé", videoId = "r"),
+                kept,
+                card("Titre de Drake", "Song • Drake", videoId = "d"),
+                card("Album de Drake", "Album • Drake • 2020", browseId = "MPRE1"),
+                card("Drake", "Artist", browseId = "UC1"),
+            )),
+            HomeShelf("Drake seulement", listOf(card("Un autre", "Drake", videoId = "a"))),
+        )
+        val avoided = Avoided(listOf(song("r")), listOf(AvoidedArtist("Drake", "UC1")))
+        assertEquals(listOf(HomeShelf("Mélange", listOf(kept))), shelves.without(avoided))
+        assertEquals(shelves, shelves.without(Avoided()))
+    }
+
+    @Test
+    fun aSongNamesTheOneArtistToAvoid() {
+        assertEquals(ArtistRef("A", "UCa"), song("x", "A & B").copy(artists = listOf(ArtistRef("A", "UCa"), ArtistRef("B"))).leadArtist())
+        assertEquals(ArtistRef("A", "UC1"), song("x", "A, B & C").copy(artistId = "UC1").leadArtist())
+        assertEquals(ArtistRef("Simon & Garfunkel"), song("x", "Simon & Garfunkel").leadArtist())
+        assertEquals(null, song("x", " ").leadArtist())
+    }
+
+    @Test
+    fun theListKnowsAnArtistByNameOrById() {
+        val avoided = Avoided(artists = listOf(AvoidedArtist("Drake", "UC1")))
+        assertTrue(ArtistRef("drake") in avoided)
+        assertTrue(ArtistRef("Autre nom", "UC1") in avoided)
+        assertFalse(ArtistRef("Autre", "UC2") in avoided)
+        assertFalse(ArtistRef("Autre") in Avoided(artists = listOf(AvoidedArtist("X", null))))
     }
 }

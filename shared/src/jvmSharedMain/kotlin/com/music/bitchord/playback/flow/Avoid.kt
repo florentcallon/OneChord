@@ -1,9 +1,25 @@
 package com.music.bitchord.playback.flow
 
+import com.music.bitchord.data.innertube.InnertubeParser
+import com.music.bitchord.data.model.ArtistRef
+import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.LikeStatus
+import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.Song
 
 data class AvoidedArtist(val name: String, val id: String?)
+
+/** The artist "Don't suggest this artist" is about: the first one credited. Null if the song names nobody. */
+fun Song.leadArtist(): ArtistRef? =
+    artists.firstOrNull { it.name.isNotBlank() }
+        ?: artist.substringBefore(',').trim().ifEmpty { null }?.let { ArtistRef(it, artistId) }
+
+/** These shelves without the songs, releases and artists [avoided], nor any shelf that leaves empty. */
+fun List<HomeShelf>.without(avoided: Avoided): List<HomeShelf> {
+    if (avoided.songs.isEmpty() && avoided.artists.isEmpty()) return this
+    val avoid = Avoid(avoided)
+    return map { it.copy(items = it.items.filterNot(avoid::rejects)) }.filter { it.items.isNotEmpty() }
+}
 
 /**
  * The songs and artists the listener does not want suggested. My Flow, the
@@ -13,7 +29,7 @@ data class AvoidedArtist(val name: String, val id: String?)
  * YouTube Music knows about disliked songs but has nothing for artists, so the
  * list is kept on this device.
  */
-class Avoid {
+class Avoid(list: Avoided = Avoided()) {
 
     /** Swapped whole on every change, so a reader on another thread never sees half of one. */
     private class Index(val songs: List<Song>, val artists: List<AvoidedArtist>) {
@@ -22,7 +38,7 @@ class Avoid {
         val artistNames: Set<String> = artists.mapTo(HashSet()) { key(it.name) }
     }
 
-    @Volatile private var index = Index(emptyList(), emptyList())
+    @Volatile private var index = Index(list.songs, list.artists)
 
     val songs: List<Song> get() = index.songs
     val artists: List<AvoidedArtist> get() = index.artists
@@ -54,6 +70,13 @@ class Avoid {
 
     /** True for a song that should not be suggested. */
     fun rejects(song: Song): Boolean = hasSong(song.videoId) || hasArtist(song)
+
+    /** True for a card of such a song, of a release by such an artist, or of the artist. */
+    fun rejects(card: ShelfItem): Boolean {
+        val artistId = card.browseId?.takeIf { it.startsWith("UC") || it.startsWith("MPLAUC") }
+        val by = if (artistId != null) card.title else InnertubeParser.artistFromSubtitle(card.subtitle)
+        return rejects(Song(card.videoId.orEmpty(), card.title, by, thumbnailUrl = null, artistId = artistId?.removePrefix("MPLA")))
+    }
 
     /**
      * A radio without what is avoided. One started from an avoided artist keeps

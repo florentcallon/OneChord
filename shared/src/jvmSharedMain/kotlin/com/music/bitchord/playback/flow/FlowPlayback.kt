@@ -15,6 +15,17 @@ const val FLOW_SOURCE_ID = "bitchord:flow"
 /** Whether the flow put this song in the queue, as opposed to a radio started from one of its songs. */
 val Song.isFlow: Boolean get() = playbackSourceId == FLOW_SOURCE_ID && queueTier == QueueTier.CONTEXT
 
+/**
+ * Whether this queue is a flow. Told from its end rather than the current
+ * song, which may have been added by hand in the middle of a flow.
+ */
+fun List<Song>.isFlow(): Boolean = isFlow(size, ::get)
+
+private inline fun isFlow(size: Int, songAt: (Int) -> Song): Boolean =
+    (size - 1 downTo 0).firstNotNullOfOrNull { i ->
+        songAt(i).takeIf { it.queueTier != QueueTier.USER_QUEUE }
+    }?.isFlow == true
+
 /** A queue entry of My Flow, shown under [label]. */
 fun Song.asFlow(label: String?): Song = with(QueueTimeline) {
     copy(
@@ -231,14 +242,7 @@ class FlowPlayback(
         while (queue.blending) delay(blendCheckMs)
     }
 
-    /**
-     * Told from the end of the queue rather than the current song, which may
-     * have been added by hand in the middle of a flow.
-     */
-    private fun isFlow(): Boolean =
-        (queue.size - 1 downTo 0).firstNotNullOfOrNull { i ->
-            queue.songAt(i).takeIf { it.queueTier != QueueTier.USER_QUEUE }
-        }?.isFlow == true
+    private fun isFlow(): Boolean = isFlow(queue.size, queue::songAt)
 
     private fun needsMore() = flowNeedsMore(queue.size - 1 - queue.current, isFlow(), queue.repeatsAll, queue.offLimits)
 }

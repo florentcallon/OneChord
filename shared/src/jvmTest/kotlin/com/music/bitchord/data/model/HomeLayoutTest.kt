@@ -143,4 +143,29 @@ class HomeLayoutTest {
         assertTrue(layout.isVisible(HomeLayout.shelfKey("New shelf")))
         assertTrue(HomeLayout.Default.isVisible(HomeLayout.TOP_PICKS))
     }
+
+    private val withFlow = listOf(section(HomeLayout.FLOW, "My Flow")) + natural
+
+    @Test
+    fun myFlowLeadsHomeByDefault() {
+        assertEquals(HomeLayout.FLOW, HomeLayout.Default.arrange(withFlow).first().key)
+    }
+
+    @Test
+    fun myFlowCanBeMovedAndHidden() {
+        val moved = HomeLayout(listOf(section(HomeLayout.TOP_PICKS, "Top Picks"), section(HomeLayout.FLOW, "My Flow")))
+        assertEquals(listOf(HomeLayout.TOP_PICKS, HomeLayout.FLOW), moved.arrange(withFlow).take(2).map { it.key })
+        val hidden = HomeLayout(listOf(section(HomeLayout.FLOW, "My Flow", visible = false)))
+        assertEquals(natural, hidden.arrange(withFlow))
+    }
+
+    @Test
+    fun speedDialComesAfterMyFlowUnlessItWasPlaced() {
+        val dial = HomeLayout.shelfKey("Mixed for you")
+        val order = HomeLayout.Default.arrange(withFlow).withSpeedDialLeading(dial, HomeLayout.Default).map { it.key }
+        assertEquals(listOf(HomeLayout.FLOW, dial, HomeLayout.TOP_PICKS), order.take(3))
+        assertEquals(dial, natural.withSpeedDialLeading(dial, HomeLayout.Default).first().key)
+        val placed = HomeLayout(natural)
+        assertEquals(natural, natural.withSpeedDialLeading(dial, placed))
+    }
 }
