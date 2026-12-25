@@ -239,4 +239,36 @@
         <item quantity="many">%1$d элементов</item>
         <item quantity="other">%1$d элемента</item>
     </plurals>
+    <string name="flow_title">Мой поток</string>
+    <string name="flow_endless">Без конца, на основе знакомых вам треков.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">Без конца, на основе %1$s знакомого вам трека.</item>
+        <item quantity="few">Без конца, на основе %1$s знакомых вам треков.</item>
+        <item quantity="many">Без конца, на основе %1$s знакомых вам треков.</item>
+        <item quantity="other">Без конца, на основе %1$s знакомых вам треков.</item>
+    </plurals>
+    <string name="flow_now_playing">Сейчас играет: %1$s • %2$s</string>
+    <string name="flow_preparing">Подготовка…</string>
+    <string name="flow_preparing_meanwhile">Подготовка… Ваша музыка пока продолжает играть.</string>
+    <string name="flow_sign_in">Подключите аккаунт, чтобы начать с любимых треков.</string>
+    <string name="flow_nothing_found">Мой поток не нашёл ни одного трека. Проверьте подключение и повторите попытку.</string>
+    <string name="flow_mood_all">Все</string>
+    <string name="flow_mood_calm">Спокойствие</string>
+    <string name="flow_mood_focus">Концентрация</string>
+    <string name="flow_mood_energy">Энергия</string>
+    <string name="flow_mood_workout">Тренировка</string>
+    <string name="flow_mood_party">Вечеринка</string>
+    <string name="flow_share">Доля открытий</string>
+    <string name="flow_only_known">Только знакомые треки</string>
+    <string name="flow_only_discoveries">Только открытия</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">%1$d открытие на 10 треков</item>
+        <item quantity="few">%1$d открытия на 10 треков</item>
+        <item quantity="many">%1$d открытий на 10 треков</item>
+        <item quantity="other">%1$d открытия на 10 треков</item>
+    </plurals>
+    <string name="flow_known">Знакомое</string>
+    <string name="flow_new">Открытия</string>
+    <string name="flow_play">Включить «Мой поток»</string>
+    <string name="flow_pause">Приостановить «Мой поток»</string>
 </resources>

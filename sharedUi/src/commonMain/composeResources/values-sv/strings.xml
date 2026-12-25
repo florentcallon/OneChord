@@ -331,4 +331,32 @@
         <item quantity="one">%1$d objekt</item>
         <item quantity="other">%1$d objekt</item>
     </plurals>
+    <string name="flow_title">Mitt flöde</string>
+    <string name="flow_endless">Utan slut, utifrån låtarna du känner till.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">Utan slut, utifrån %1$s låt du känner till.</item>
+        <item quantity="other">Utan slut, utifrån de %1$s låtar du känner till.</item>
+    </plurals>
+    <string name="flow_now_playing">Spelas nu: %1$s • %2$s</string>
+    <string name="flow_preparing">Förbereder…</string>
+    <string name="flow_preparing_meanwhile">Förbereder… Din musik fortsätter under tiden.</string>
+    <string name="flow_sign_in">Anslut ditt konto för att utgå från låtarna du gillar.</string>
+    <string name="flow_nothing_found">Mitt flöde hittade inga låtar. Kontrollera anslutningen och försök igen.</string>
+    <string name="flow_mood_all">Alla</string>
+    <string name="flow_mood_calm">Lugnt</string>
+    <string name="flow_mood_focus">Fokus</string>
+    <string name="flow_mood_energy">Energi</string>
+    <string name="flow_mood_workout">Träning</string>
+    <string name="flow_mood_party">Fest</string>
+    <string name="flow_share">Andel upptäckter</string>
+    <string name="flow_only_known">Bara låtar du känner till</string>
+    <string name="flow_only_discoveries">Bara upptäckter</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">%1$d upptäckt av 10 låtar</item>
+        <item quantity="other">%1$d upptäckter av 10 låtar</item>
+    </plurals>
+    <string name="flow_known">Kända</string>
+    <string name="flow_new">Upptäckter</string>
+    <string name="flow_play">Spela Mitt flöde</string>
+    <string name="flow_pause">Pausa Mitt flöde</string>
 </resources>

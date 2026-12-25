@@ -237,4 +237,32 @@
         <item quantity="one">%1$d öğe</item>
         <item quantity="other">%1$d öğe</item>
     </plurals>
+    <string name="flow_title">Akışım</string>
+    <string name="flow_endless">Sonsuz, bildiğin şarkılardan yola çıkar.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">Sonsuz, bildiğin %1$s şarkıdan yola çıkar.</item>
+        <item quantity="other">Sonsuz, bildiğin %1$s şarkıdan yola çıkar.</item>
+    </plurals>
+    <string name="flow_now_playing">Şu an çalıyor: %1$s • %2$s</string>
+    <string name="flow_preparing">Hazırlanıyor…</string>
+    <string name="flow_preparing_meanwhile">Hazırlanıyor… Bu sırada müziğin çalmaya devam eder.</string>
+    <string name="flow_sign_in">Beğendiğin şarkılardan başlamak için hesabını bağla.</string>
+    <string name="flow_nothing_found">Akışım hiç şarkı bulamadı. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="flow_mood_all">Tümü</string>
+    <string name="flow_mood_calm">Sakin</string>
+    <string name="flow_mood_focus">Odaklanma</string>
+    <string name="flow_mood_energy">Enerji</string>
+    <string name="flow_mood_workout">Antrenman</string>
+    <string name="flow_mood_party">Parti</string>
+    <string name="flow_share">Keşif oranı</string>
+    <string name="flow_only_known">Yalnızca bildiğin şarkılar</string>
+    <string name="flow_only_discoveries">Yalnızca keşifler</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">10 şarkıda %1$d keşif</item>
+        <item quantity="other">10 şarkıda %1$d keşif</item>
+    </plurals>
+    <string name="flow_known">Bilinenler</string>
+    <string name="flow_new">Keşifler</string>
+    <string name="flow_play">Akışım'ı çal</string>
+    <string name="flow_pause">Akışım'ı duraklat</string>
 </resources>

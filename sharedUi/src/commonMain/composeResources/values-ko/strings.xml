@@ -319,4 +319,30 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d개 항목</item>
     </plurals>
+    <string name="flow_title">내 플로우</string>
+    <string name="flow_endless">아는 곡을 바탕으로 끝없이 재생합니다.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="other">아는 곡 %1$s개를 바탕으로 끝없이 재생합니다.</item>
+    </plurals>
+    <string name="flow_now_playing">재생 중: %1$s • %2$s</string>
+    <string name="flow_preparing">준비 중…</string>
+    <string name="flow_preparing_meanwhile">준비 중… 그동안 음악은 계속 재생됩니다.</string>
+    <string name="flow_sign_in">계정을 연결하면 좋아하는 곡부터 시작할 수 있습니다.</string>
+    <string name="flow_nothing_found">내 플로우에서 곡을 찾지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>
+    <string name="flow_mood_all">전체</string>
+    <string name="flow_mood_calm">차분함</string>
+    <string name="flow_mood_focus">집중</string>
+    <string name="flow_mood_energy">에너지</string>
+    <string name="flow_mood_workout">운동</string>
+    <string name="flow_mood_party">파티</string>
+    <string name="flow_share">새로운 곡의 비율</string>
+    <string name="flow_only_known">아는 곡만</string>
+    <string name="flow_only_discoveries">새로운 곡만</string>
+    <plurals name="flow_discoveries">
+        <item quantity="other">10곡 중 새로운 곡 %1$d개</item>
+    </plurals>
+    <string name="flow_known">아는 곡</string>
+    <string name="flow_new">새로운 곡</string>
+    <string name="flow_play">내 플로우 재생</string>
+    <string name="flow_pause">내 플로우 일시중지</string>
 </resources>

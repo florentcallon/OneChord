@@ -1,5 +1,9 @@
 package com.music.bitchord.ui.player
 
+import com.music.bitchord.playback.flow.isFlow
+import com.music.bitchord.ui.FlowUiHost
+import com.music.bitchord.ui.screens.FlowColors
+import com.music.bitchord.ui.screens.FlowControls
 import com.music.bitchord.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
 import com.music.bitchord.sharedui.resources.*
@@ -426,6 +430,8 @@ internal fun InlineQueue(
     presentationPending: Boolean = false,
     queueVisit: Int? = null,
 ) {
+    val isFlow = remember(queue) { queue.isFlow() }
+    val flow = AppUi.host.flow?.takeIf { isFlow && playbackControls != null && !controlsLocked }
     val showHistory by PlayerSettings.showQueueHistory.collectAsStateWithLifecycle()
     val liveTracks = remember(queue, currentIndex, showHistory) { splitQueue(queue, currentIndex, showHistory) }
     val candidate = Triple(liveTracks, repeatMode, autoplayEnabled)
@@ -751,6 +757,9 @@ internal fun InlineQueue(
                         sectionHeading(primarySection, true, true)
                     }
                 }
+                // Under the heading of what they change.
+                val flowSection = QueueSection.CONTEXT.takeIf { primarySection == QueueSection.USER && tracks.context.isNotEmpty() }
+                if (flow != null && flowSection == null) flowControls(flow)
                 var hasPreviousSection = useSourceHeaders || tracks.history.isNotEmpty()
                 for (section in QueueSection.entries) {
                     val visible = visibleHeadings.getValue(section)
@@ -758,6 +767,7 @@ internal fun InlineQueue(
                         visibility = standaloneVisibility[section]) {
                         sectionHeading(section, false, visible)
                     }
+                    if (flow != null && flowSection == section) flowControls(flow)
                     queueSection(sectionRows.getValue(section), section, drag, controlsLocked, jumpTo, onSongMenu,
                         swipesEnabled, reduceAnimation, animateRowPlacement, canCommitSwipe, commitSwipe,
                         selectionState, ready = !presentationPending)
@@ -802,6 +812,19 @@ internal fun InlineQueue(
                 )
             }
         }
+    }
+}
+
+/** The moods and the share of discoveries, while the queue is My Flow. */
+private fun LazyListScope.flowControls(flow: FlowUiHost) {
+    item(key = "flow-controls") {
+        FlowControls(
+            host = flow,
+            onMood = flow::setMood,
+            colors = FlowColors(ink = Color.White, onInk = Color.Black, muted = Color.White.copy(alpha = 0.62f)),
+            gutter = PLAYER_GUTTER,
+            modifier = Modifier.bleedHorizontally(PLAYER_GUTTER).padding(bottom = 10.dp),
+        )
     }
 }
 

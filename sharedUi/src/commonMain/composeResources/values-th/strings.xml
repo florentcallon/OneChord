@@ -236,4 +236,30 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d รายการ</item>
     </plurals>
+    <string name="flow_title">โฟลว์ของฉัน</string>
+    <string name="flow_endless">ฟังได้ไม่รู้จบ เริ่มจากเพลงที่คุณรู้จัก</string>
+    <plurals name="flow_endless_from">
+        <item quantity="other">ฟังได้ไม่รู้จบ เริ่มจาก %1$s เพลงที่คุณรู้จัก</item>
+    </plurals>
+    <string name="flow_now_playing">กำลังเล่น: %1$s • %2$s</string>
+    <string name="flow_preparing">กำลังเตรียม…</string>
+    <string name="flow_preparing_meanwhile">กำลังเตรียม… เพลงของคุณจะเล่นต่อไประหว่างรอ</string>
+    <string name="flow_sign_in">เชื่อมต่อบัญชีเพื่อเริ่มจากเพลงที่คุณชอบ</string>
+    <string name="flow_nothing_found">โฟลว์ของฉันไม่พบเพลง ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="flow_mood_all">ทั้งหมด</string>
+    <string name="flow_mood_calm">ผ่อนคลาย</string>
+    <string name="flow_mood_focus">สมาธิ</string>
+    <string name="flow_mood_energy">พลัง</string>
+    <string name="flow_mood_workout">ออกกำลังกาย</string>
+    <string name="flow_mood_party">ปาร์ตี้</string>
+    <string name="flow_share">สัดส่วนเพลงใหม่</string>
+    <string name="flow_only_known">เฉพาะเพลงที่รู้จัก</string>
+    <string name="flow_only_discoveries">เฉพาะเพลงใหม่</string>
+    <plurals name="flow_discoveries">
+        <item quantity="other">เพลงใหม่ %1$d จาก 10 เพลง</item>
+    </plurals>
+    <string name="flow_known">รู้จักแล้ว</string>
+    <string name="flow_new">เพลงใหม่</string>
+    <string name="flow_play">เล่นโฟลว์ของฉัน</string>
+    <string name="flow_pause">หยุดโฟลว์ของฉันชั่วคราว</string>
 </resources>

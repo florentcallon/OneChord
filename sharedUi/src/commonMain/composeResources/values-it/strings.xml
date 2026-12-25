@@ -237,4 +237,32 @@
         <item quantity="one">%1$d elemento</item>
         <item quantity="other">%1$d elementi</item>
     </plurals>
+    <string name="flow_title">Il mio flusso</string>
+    <string name="flow_endless">Senza fine, a partire dai brani che conosci.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">Senza fine, a partire dal brano che conosci.</item>
+        <item quantity="other">Senza fine, a partire dai %1$s brani che conosci.</item>
+    </plurals>
+    <string name="flow_now_playing">In riproduzione: %1$s • %2$s</string>
+    <string name="flow_preparing">Preparazione…</string>
+    <string name="flow_preparing_meanwhile">Preparazione… Intanto la tua musica continua.</string>
+    <string name="flow_sign_in">Collega il tuo account per partire dai brani che ti piacciono.</string>
+    <string name="flow_nothing_found">Il mio flusso non ha trovato brani. Controlla la connessione e riprova.</string>
+    <string name="flow_mood_all">Tutto</string>
+    <string name="flow_mood_calm">Calma</string>
+    <string name="flow_mood_focus">Concentrazione</string>
+    <string name="flow_mood_energy">Energia</string>
+    <string name="flow_mood_workout">Allenamento</string>
+    <string name="flow_mood_party">Festa</string>
+    <string name="flow_share">Quota di scoperte</string>
+    <string name="flow_only_known">Solo brani conosciuti</string>
+    <string name="flow_only_discoveries">Solo scoperte</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">%1$d scoperta su 10 brani</item>
+        <item quantity="other">%1$d scoperte su 10 brani</item>
+    </plurals>
+    <string name="flow_known">Conosciuti</string>
+    <string name="flow_new">Scoperte</string>
+    <string name="flow_play">Riproduci Il mio flusso</string>
+    <string name="flow_pause">Metti in pausa Il mio flusso</string>
 </resources>
