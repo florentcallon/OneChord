@@ -270,5 +270,6 @@
     <string name="flow_known">Знакомое</string>
     <string name="flow_new">Открытия</string>
     <string name="flow_play">Включить «Мой поток»</string>
+    <string name="flow_open_list">Открыть очередь</string>
     <string name="flow_pause">Приостановить «Мой поток»</string>
 </resources>

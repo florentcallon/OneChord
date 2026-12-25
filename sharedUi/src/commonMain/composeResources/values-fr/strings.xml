@@ -265,5 +265,6 @@
     <string name="flow_known">Connus</string>
     <string name="flow_new">Découvertes</string>
     <string name="flow_play">Lancer Mon flux</string>
+    <string name="flow_open_list">Ouvrir la file d’attente</string>
     <string name="flow_pause">Mettre Mon flux en pause</string>
 </resources>

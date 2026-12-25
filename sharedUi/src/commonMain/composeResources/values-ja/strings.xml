@@ -261,5 +261,6 @@
     <string name="flow_known">知っている曲</string>
     <string name="flow_new">新しい曲</string>
     <string name="flow_play">マイフローを再生</string>
+    <string name="flow_open_list">再生キューを開く</string>
     <string name="flow_pause">マイフローを一時停止</string>
 </resources>

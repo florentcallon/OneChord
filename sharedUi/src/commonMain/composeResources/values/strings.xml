@@ -361,5 +361,6 @@
     <string name="flow_known">Known</string>
     <string name="flow_new">Discoveries</string>
     <string name="flow_play">Play My Flow</string>
+    <string name="flow_open_list">Open the queue</string>
     <string name="flow_pause">Pause My Flow</string>
 </resources>

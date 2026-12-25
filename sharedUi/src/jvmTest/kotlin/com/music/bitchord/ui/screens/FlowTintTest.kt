@@ -9,12 +9,6 @@ import org.junit.Test
 
 class FlowTintTest {
 
-    private fun contrast(text: Color, behind: Color): Float {
-        val a = text.compositeOver(behind).luminance() + 0.05f
-        val b = behind.luminance() + 0.05f
-        return maxOf(a, b) / minOf(a, b)
-    }
-
     /** WCAG AA for small text, whichever mood colours the card. */
     @Test
     fun everyMoodLeavesItsTextReadable() {
@@ -32,4 +26,10 @@ class FlowTintTest {
             for ((what, ratio) in pairs) assertTrue("$mood, $what: $ratio", ratio >= 4.5f)
         }
     }
+}
+
+internal fun contrast(text: Color, behind: Color): Float {
+    val a = text.compositeOver(behind).luminance() + 0.05f
+    val b = behind.luminance() + 0.05f
+    return maxOf(a, b) / minOf(a, b)
 }

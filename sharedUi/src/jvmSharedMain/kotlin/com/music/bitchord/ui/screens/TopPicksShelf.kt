@@ -297,12 +297,12 @@ private fun TopPickCard(
         val branded: Boolean
         when (pick.kind) {
             TopPickKind.PERSONAL_STATION -> {
-                PersonalStationArt(Modifier.fillMaxSize())
+                StationArt(PersonalFluid, seed = 0.12f, Modifier.fillMaxSize())
                 eyebrowColor = Color(0xFFFFD2DA)
                 branded = true
             }
             TopPickKind.DISCOVERY_STATION -> {
-                DiscoveryStationArt(Modifier.fillMaxSize())
+                StationArt(DiscoveryFluid, seed = 0.55f, Modifier.fillMaxSize())
                 eyebrowColor = Color(0xFFCDBDFF)
                 branded = true
             }
@@ -656,21 +656,19 @@ val LocalArtworkImages = compositionLocalOf { true }
 @Composable
 private fun String?.whenArtworkReady(): String? = if (LocalArtworkImages.current) this else null
 
-/** One full breath of the stations' motion. Slow on purpose: it is a cover, not a spinner. */
-private const val STATION_PERIOD_MS = 9_000
-
 /**
  * A 0→1 loop of [periodMs], held wherever it is while [LocalArtworkMotion] is
  * off or [LocalArtworkScrolling] says a scroll is on, and carried on from
  * there after: a loop that went back to its first frame at every scroll would
  * jump. Read it only inside a draw lambda: then a frame of the loop costs a
- * redraw of that one canvas and never a recomposition. It also holds while not
- * [playing], for a card that only moves with its music.
+ * redraw of that one canvas and never a recomposition. "Reduce animation"
+ * holds it too.
  */
 @Composable
-internal fun loopPhase(periodMs: Int, playing: Boolean = true): State<Float> {
+internal fun loopPhase(periodMs: Int): State<Float> {
     val phase = remember { mutableFloatStateOf(0f) }
-    val running = LocalArtworkMotion.current && playing
+    val reduced by PlayerPlatform.host.settings.reduceAnimation.collectAsStateWithLifecycle()
+    val running = LocalArtworkMotion.current && !reduced
     val scrolling = LocalArtworkScrolling.current
     LaunchedEffect(running, periodMs, scrolling) {
         if (!running) return@LaunchedEffect
@@ -710,169 +708,35 @@ internal val RetainedArt = Modifier.graphicsLayer { compositingStrategy = Compos
 
 internal fun wave(phase: Float, offset: Float): Float = sin(2f * PI.toFloat() * (phase + offset))
 
-/**
- * Whatever a canvas can work out once per size rather than once per frame —
- * brushes, fixed paths — rebuilt only when the card's size changes.
- */
-private class SizeCache<T : Any>(private val build: (Size) -> T) {
-    private var size = Size.Unspecified
-    private var value: T? = null
+/** One round of a card's fluid. Slow on purpose: it is a cover, not a spinner. */
+private const val FLUID_PERIOD_MS = 28_000
 
-    fun get(current: Size): T {
-        val cached = value
-        if (cached != null && current == size) return cached
-        size = current
-        return build(current).also { value = it }
-    }
-}
+/** A tall card: the stream above the middle, no light on the caption, and a darker foot under it. */
+private val TallCard = FluidLayout(streamAt = 0.34f, calmFrom = 0.72f, foot = 0.75f)
 
-/** Outermost to innermost: where each arrow's tip rests, and its fold's two tones. */
-private val PersonalLayers = listOf(
-    Triple(1.00f, Color(0xFFFE5E83), Color(0xFFFA6196)),
-    Triple(0.66f, Color(0xFFFE5065), Color(0xFFFC657C)),
-    Triple(0.43f, Color(0xFFFB594C), Color(0xFFFC776D)),
-    Triple(0.21f, Color(0xFFFB6729), Color(0xFFF98A48)),
+/** The same with something drawn on it, which the stream would drown at full light. */
+private val TallCardBehind = FluidLayout(streamAt = 0.36f, calmFrom = 0.72f, foot = 0.6f, light = 0.5f)
+
+/** A Find Your Mood tile, whose name is under it. */
+private val SquareTile = FluidLayout(streamAt = 0.5f, calmFrom = 1.2f, light = 0.45f)
+
+private val PersonalFluid = FluidPalette(
+    deep = Color(0xFF8E0F3A), body = Color(0xFFEE2B50), side = Color(0xFFFF6B2E), glow = Color(0xFFFFC3A6),
+)
+private val DiscoveryFluid = FluidPalette(
+    deep = Color(0xFF1E1060), body = Color(0xFF4A35B8), side = Color(0xFF1F86A8), glow = Color(0xFF9DEBEA),
 )
 
-private class PersonalBrushes(val background: Brush, val layers: List<Brush>)
-
-/**
- * The personal station: arrows nested inside one another, all on the left
- * edge and pointing right, warm orange in the middle out to pink. Their tips
- * drift in and out of step, so the stack seems to fold and unfold.
- */
 @Composable
-private fun PersonalStationArt(modifier: Modifier) {
-    val phase by loopPhase(STATION_PERIOD_MS)
-    val path = remember { Path() }
-    val brushes = remember {
-        SizeCache { size ->
-            PersonalBrushes(
-                background = Brush.horizontalGradient(
-                    0f to Color(0xFFF7334F),
-                    0.38f to Color(0xFFFA6094),
-                    0.75f to Color(0xFFF02A4A),
-                    1f to Color(0xFFEE213D),
-                ),
-                // Each fold's shading runs to where its tip rests; the tip's
-                // swing is small enough that the shading needn't chase it.
-                layers = PersonalLayers.map { (rest, deep, light) ->
-                    Brush.horizontalGradient(listOf(deep, light), startX = 0f, endX = size.width * rest)
-                },
-            )
-        }
-    }
-    Canvas(modifier.then(RetainedArt)) {
-        val w = size.width
-        val h = size.height
-        val cached = brushes.get(size)
-        drawRect(cached.background)
-        PersonalLayers.forEachIndexed { index, (rest, _, _) ->
-            // The outer arrow is pinned to the card's edge; the inner ones swing.
-            val tip = if (index == 0) rest else rest + 0.07f * wave(phase, index * 0.19f)
-            path.reset()
-            path.moveTo(0f, 0f)
-            path.lineTo(w * tip, h / 2f)
-            path.lineTo(0f, h)
-            path.close()
-            drawPath(path, cached.layers[index])
-        }
-    }
-}
-
-private val DiscoveryTopColors = listOf(
-    Color(0xFF3A2496), Color(0xFF2F4FB0), Color(0xFF3B30A0),
-    Color(0xFF2E7FB8), Color(0xFF27988A), Color(0xFF3C8DA8),
-)
-private val DiscoveryBottomColors = listOf(
-    Color(0xFF3A2496), Color(0xFF333EA4), Color(0xFF2F62B6),
-    Color(0xFF288B99), Color(0xFF3477BA), Color(0xFF42A296),
-)
-
-/** Where each shard meets the edge, as a share of the width; the inner ones swing. */
-private val DiscoveryEdges = listOf(0f, 0.24f, 0.44f, 0.62f, 0.78f, 0.91f, 1.02f)
-
-private class DiscoveryBrushes(val background: Brush, val top: List<Brush>, val bottom: List<Brush>, val arrow: Brush)
-
-/**
- * The discovery station: a violet arrow across the card with a fan of blue,
- * indigo and teal shards opening around its tip, which sweep slowly to and fro.
- */
-@Composable
-private fun DiscoveryStationArt(modifier: Modifier) {
-    val phase by loopPhase(STATION_PERIOD_MS)
-    val path = remember { Path() }
-    val brushes = remember {
-        SizeCache { size ->
-            val apex = Offset(size.width, size.height / 2f)
-            fun shards(edgeY: Float, colors: List<Color>) = (0 until DiscoveryEdges.lastIndex).map { i ->
-                val mid = size.width * (DiscoveryEdges[i] + DiscoveryEdges[i + 1]) / 2f
-                val base = colors[i % colors.size]
-                Brush.linearGradient(listOf(lerp(base, Color.White, 0.10f), base), start = apex, end = Offset(mid, edgeY))
-            }
-            DiscoveryBrushes(
-                background = Brush.linearGradient(
-                    listOf(Color(0xFF2A869F), Color(0xFF3477BA)),
-                    Offset.Zero,
-                    Offset(size.width, size.height),
-                ),
-                top = shards(0f, DiscoveryTopColors),
-                bottom = shards(size.height, DiscoveryBottomColors),
-                arrow = Brush.horizontalGradient(
-                    0f to Color(0xFF502798),
-                    0.55f to Color(0xFF421C88),
-                    1f to Color(0xFF4A2292),
-                ),
-            )
-        }
-    }
-    Canvas(modifier.then(RetainedArt)) {
-        val w = size.width
-        val h = size.height
-        val cached = brushes.get(size)
-        drawRect(cached.background)
-        fun fan(edgeY: Float, shards: List<Brush>, offset: Float) {
-            var previous = DiscoveryEdges[0]
-            for (i in 1..DiscoveryEdges.lastIndex) {
-                val rest = DiscoveryEdges[i]
-                val edge = if (i == DiscoveryEdges.lastIndex) rest else rest + 0.06f * wave(phase, offset + i * 0.11f)
-                path.reset()
-                path.moveTo(w, h / 2f)
-                path.lineTo(w * previous, edgeY)
-                path.lineTo(w * edge, edgeY)
-                path.close()
-                drawPath(path, shards[i - 1])
-                previous = edge
-            }
-        }
-        fan(0f, cached.top, 0f)
-        fan(h, cached.bottom, 0.5f)
-
-        // The arrow itself, with a darker inner arrow that breathes.
-        path.reset()
-        path.moveTo(0f, 0f)
-        path.lineTo(w, h / 2f)
-        path.lineTo(0f, h)
-        path.close()
-        drawPath(path, cached.arrow)
-        val inner = 0.08f + 0.04f * wave(phase, 0.25f)
-        path.reset()
-        path.moveTo(0f, h * inner)
-        path.lineTo(w * (0.9f - inner), h / 2f)
-        path.lineTo(0f, h * (1f - inner))
-        path.close()
-        drawPath(path, DiscoveryInnerArrow)
-    }
-}
-
-private val DiscoveryInnerArrow = Color(0xFF3C1981).copy(alpha = 0.35f)
+private fun StationArt(fluid: FluidPalette, seed: Float, modifier: Modifier) =
+    FluidArt({ fluid }, { TallCard }, seed, loopPhase(FLUID_PERIOD_MS), modifier)
 
 // ---- Mood for You -------------------------------------------------------------
 
 /**
- * Apple Music's moods as they look now: a flat colour and one pale outline
- * emblem that moves. The seven Find Your Mood emblems are Apple's own — the
- * bolt strobes, the stones sway, the spiral unwinds, the star twists, the
+ * Apple Music's moods, as one pale outline emblem that moves on the mood's own
+ * colour, which this app has flow behind it. The seven Find Your Mood emblems
+ * are Apple's own — the bolt strobes, the stones sway, the spiral unwinds, the star twists, the
  * rings ripple in, the dashed heart's dashes march and the heart beats, each
  * on the loop length of Apple's clip. Apple draws its other activities as
  * photographs, which this app can't use, so they get emblems in the same
@@ -883,7 +747,38 @@ private class MoodStyle(
     val stroke: Color,
     val periodMs: Int,
     val eyebrow: Color = lerp(stroke, Color.White, 0.35f),
-)
+) {
+    val fluid = fluidOf(background, stroke)
+}
+
+/** A fluid of one colour: shadows drawn to its cool side, and a neighbour that never turns a warm colour acid. */
+private fun fluidOf(body: Color, glow: Color): FluidPalette {
+    val (deep, side) = when (body.hue()) {
+        in 20f..70f -> -18f to -14f
+        in 70f..300f -> 16f to 26f
+        else -> -16f to 26f
+    }
+    return FluidPalette(body.turned(deep, value = 0.55f), body, body.turned(side, value = 0.96f), glow)
+}
+
+private fun Color.hue(): Float {
+    val high = maxOf(red, green, blue)
+    val spread = high - minOf(red, green, blue)
+    val hue = when {
+        spread == 0f -> 0f
+        high == red -> (green - blue) / spread
+        high == green -> 2f + (blue - red) / spread
+        else -> 4f + (red - green) / spread
+    }
+    return (60f * hue + 360f) % 360f
+}
+
+/** This colour, [degrees] further round the wheel and [value] times as bright. */
+private fun Color.turned(degrees: Float, value: Float): Color {
+    val high = maxOf(red, green, blue)
+    if (high == 0f) return this
+    return Color.hsv((hue() + degrees + 360f) % 360f, (high - minOf(red, green, blue)) / high, high * value)
+}
 
 private fun TopPickMood.style(): MoodStyle = when (this) {
     TopPickMood.ENERGY -> MoodStyle(Color(0xFF1EBD38), Color(0xFFE2F6A2), 3_000, Color(0xFFE8FF9C))
@@ -1004,8 +899,14 @@ private fun MoodArt(
     // and recomposes nothing.
     val loop = if (still) null else loopPhase(style.periodMs)
     val cache = remember(mood) { EmblemCache() }
+    val seed = mood.ordinal * 0.31f
+    val layout = if (square) SquareTile else TallCardBehind
+    if (still) {
+        StillFluid(style.fluid, layout, seed, modifier)
+    } else {
+        FluidArt({ style.fluid }, { layout }, seed, loopPhase(FLUID_PERIOD_MS), modifier)
+    }
     Canvas(if (still) modifier else modifier.then(RetainedArt)) {
-        drawRect(style.background)
         val w = size.width
         val h = size.height
         val f = if (square) {
@@ -1656,7 +1557,9 @@ private fun MoodTile(mood: TopPickMood, onClick: (TopPickMood, String) -> Unit, 
 
 // ---- Featuring … & Similar Artists ----------------------------------------------
 
-private class CollagePalette(val top: Color, val bottom: Color, val eyebrow: Color)
+private class CollagePalette(top: Color, bottom: Color, val eyebrow: Color) {
+    val fluid = FluidPalette(deep = top, body = bottom, side = fluidOf(bottom, eyebrow).side, glow = eyebrow)
+}
 
 /** Vivid backdrops, one per artist and the same one every day. */
 private val CollagePalettes = listOf(
@@ -1672,10 +1575,10 @@ private fun collagePalette(name: String): CollagePalette = CollagePalettes[abs(n
 
 /**
  * The artist in a large circle, with up to two related artists in smaller
- * ones beneath it, on a colour that brightens toward the caption.
+ * ones beneath it, on a colour that flows behind them.
  *
- * Still, unlike the single-artist photo card: an artist's clip is shot for a
- * full portrait frame, and cut down to a circle among other faces it reads as
+ * The faces are still, unlike the single-artist photo card: an artist's clip
+ * is shot for a full portrait frame, and cut down to a circle among other faces it reads as
  * a small moving tile rather than the artist.
  */
 @Composable
@@ -1684,9 +1587,9 @@ private fun ArtistCollageArt(
     palette: CollagePalette,
     modifier: Modifier,
 ) {
-    BoxWithConstraints(
-        modifier.background(Brush.verticalGradient(listOf(palette.top, palette.bottom))),
-    ) {
+    BoxWithConstraints(modifier) {
+        val seed = CollagePalettes.indexOf(palette) * 0.23f
+        FluidArt({ palette.fluid }, { TallCardBehind }, seed, loopPhase(FLUID_PERIOD_MS), Modifier.matchParentSize())
         val w = maxWidth
         val h = maxHeight
         // Centre x, centre y (as shares of the card) and diameter (of its width).

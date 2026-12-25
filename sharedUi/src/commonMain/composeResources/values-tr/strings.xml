@@ -264,5 +264,6 @@
     <string name="flow_known">Bilinenler</string>
     <string name="flow_new">Keşifler</string>
     <string name="flow_play">Akışım'ı çal</string>
+    <string name="flow_open_list">Sırayı aç</string>
     <string name="flow_pause">Akışım'ı duraklat</string>
 </resources>

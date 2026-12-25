@@ -1,6 +1,8 @@
 package com.music.bitchord.playback
 
 import android.content.Intent
+import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.LastPlayerScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +19,9 @@ import kotlinx.coroutines.flow.asStateFlow
  * depending on whether the app happened to be alive — `onCreate` for a cold
  * launch, `onNewIntent` for every other time — so both relay through here and
  * the composition watches this.
+ *
+ * A page inside the app that cannot reach it either asks through here too — see
+ * [requestQueue].
  */
 object PlayerDeepLink {
 
@@ -27,6 +32,13 @@ object PlayerDeepLink {
 
     /** Whether a request is outstanding. Cleared by [handled]. */
     val pending: StateFlow<Boolean> = _pending.asStateFlow()
+
+    /** Asks for the player from inside the app, open on its queue. */
+    fun requestQueue() {
+        // The player reads this as it opens.
+        AppSettings.setLastPlayerScreen(LastPlayerScreen.QUEUE)
+        _pending.value = true
+    }
 
     /** Reads an incoming intent, and reports whether it asked for the player. */
     fun consume(intent: Intent?): Boolean {

@@ -44,18 +44,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -66,6 +59,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -78,6 +72,7 @@ import com.music.bitchord.ui.FlowUiHost
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.haptics.HapticsSettings
+import com.music.bitchord.ui.icons.BitChordIcons
 import java.text.NumberFormat
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.StringResource
@@ -111,6 +106,8 @@ data class FlowCardState(
     val song: Song?,
     /** Starts, resumes or pauses the flow. */
     val onToggle: () -> Unit,
+    /** Opens the flow's list, once it is there. */
+    val onOpen: () -> Unit,
     val onMood: (FlowMood) -> Unit,
     val onSignIn: () -> Unit,
 )
@@ -126,21 +123,22 @@ internal class FlowColors(
     val ring: Color = Color.Transparent,
 )
 
-/** A mood's colours: the flat background and pale outline of the app's own mood cards, a shade deeper for small text. */
+/** A mood's colours: a card a shade deeper than the app's own mood cards, for its small text, and the fluid that moves on it. */
 @Immutable
-internal class FlowTint(val background: Color, val line: Color) {
+internal class FlowTint(val background: Color, val line: Color, deep: Color, side: Color) {
+    val fluid = FluidPalette(deep = deep, body = background, side = side, glow = line)
     val eyebrow: Color get() = lerp(line, Color.White, 0.5f)
     fun colors() = FlowColors(ink = Color.White, onInk = background, muted = Color.White.copy(alpha = 0.9f), ring = background)
 }
 
 internal val FlowMood.tint: FlowTint
     get() = when (this) {
-        FlowMood.ALL -> FlowTint(Color(0xFF4B36C4), Color(0xFFBDB0FF))
-        FlowMood.CALM -> FlowTint(Color(0xFF0C5F97), Color(0xFF9ADBFF))
-        FlowMood.FOCUS -> FlowTint(Color(0xFF9C4A00), Color(0xFFFFD09A))
-        FlowMood.ENERGY -> FlowTint(Color(0xFF0E6E25), Color(0xFFC6F58C))
-        FlowMood.WORKOUT -> FlowTint(Color(0xFF4E6306), Color(0xFFE6FA94))
-        FlowMood.PARTY -> FlowTint(Color(0xFFA81A65), Color(0xFFFFB3DA))
+        FlowMood.ALL -> FlowTint(Color(0xFF4B36C4), Color(0xFFBDB0FF), deep = Color(0xFF1E1466), side = Color(0xFF8E2AA8))
+        FlowMood.CALM -> FlowTint(Color(0xFF0C5F97), Color(0xFF9ADBFF), deep = Color(0xFF06304F), side = Color(0xFF0B6B74))
+        FlowMood.FOCUS -> FlowTint(Color(0xFF9C4A00), Color(0xFFFFD09A), deep = Color(0xFF4F2200), side = Color(0xFFA8322B))
+        FlowMood.ENERGY -> FlowTint(Color(0xFF0E6E25), Color(0xFFC6F58C), deep = Color(0xFF063A1E), side = Color(0xFF466600))
+        FlowMood.WORKOUT -> FlowTint(Color(0xFF4E6306), Color(0xFFE6FA94), deep = Color(0xFF283505), side = Color(0xFF1F6B2E))
+        FlowMood.PARTY -> FlowTint(Color(0xFFA81A65), Color(0xFFFFB3DA), deep = Color(0xFF5A0B4A), side = Color(0xFF7A2BB5))
     }
 
 private val CARD_PADDING = 16.dp
@@ -153,24 +151,47 @@ private val CardShape = RoundedCornerShape(12.dp)
 @Composable
 internal fun FlowCard(state: FlowCardState, host: FlowUiHost) {
     val mood = FlowMood.of(host.mood.collectAsStateWithLifecycle().value)
-    val background by animateColorAsState(mood.tint.background, tween(TINT_MS), label = "flowBackground")
-    val line by animateColorAsState(mood.tint.line, tween(TINT_MS), label = "flowLine")
-    val tint = FlowTint(background, line)
-    val colors = tint.colors()
-    // Beside the button, large text would be left a few letters a line.
-    val largeText = LocalDensity.current.fontScale > LARGE_TEXT
-    Column(
-        modifier = Modifier
+    val tint = mood.tint
+    val background by animateColorAsState(tint.background, tween(TINT_MS), label = "flowBackground")
+    val line by animateColorAsState(tint.line, tween(TINT_MS), label = "flowLine")
+    val deep by animateColorAsState(tint.fluid.deep, tween(TINT_MS), label = "flowDeep")
+    val side by animateColorAsState(tint.fluid.side, tween(TINT_MS), label = "flowSide")
+    val colors = FlowTint(background, line, deep, side).colors()
+    Box(
+        Modifier
             .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 26.dp)
-            .fillMaxWidth()
             .clip(CardShape)
-            .thumbnailBorder(CardShape)
-            .background(background)
-            .padding(bottom = CARD_PADDING),
+            .thumbnailBorder(CardShape),
+    ) {
+        FluidArt(
+            palette = { FluidPalette(deep, background, side, line) },
+            layout = { FluidLayout(streamAt = STREAM_TOP.toPx() / size.height, calmFrom = HEADER_TOP.toPx() / size.height, light = 1.5f) },
+            seed = FLOW_SEED,
+            // It breathes slower while the flow is quiet.
+            phase = loopPhase(if (state.stage == FlowStage.PLAYING) PLAYING_PERIOD_MS else RESTING_PERIOD_MS),
+            modifier = Modifier.matchParentSize(),
+        )
+        FlowCardContent(state, host, colors, tint.eyebrow)
+    }
+}
+
+@Composable
+private fun FlowCardContent(state: FlowCardState, host: FlowUiHost, colors: FlowColors, eyebrow: Color) {
+    // Beside the button, large text would be left a few letters a line.
+    val largeText = LocalDensity.current.isLargeText
+    val open = stringResource(Res.string.flow_open_list)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(bottom = CARD_PADDING),
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        Box {
-            StreamArt(tint.line, playing = state.stage == FlowStage.PLAYING, Modifier.matchParentSize())
+        Box(
+            Modifier.clickable(
+                enabled = state.stage != FlowStage.SIGNED_OUT,
+                onClickLabel = open,
+                role = Role.Button,
+                onClick = state.onOpen,
+            ),
+        ) {
             Icon(
                 painter = painterResource(Res.drawable.ic_logo),
                 contentDescription = null,
@@ -182,11 +203,11 @@ internal fun FlowCard(state: FlowCardState, host: FlowUiHost) {
                     .aspectRatio(730f / 484f),
             )
             Row(
-                modifier = Modifier.padding(start = CARD_PADDING, end = CARD_PADDING, top = 56.dp, bottom = 3.dp),
+                modifier = Modifier.padding(start = CARD_PADDING, end = CARD_PADDING, top = HEADER_TOP, bottom = 3.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                FlowCaption(state, host, colors, tint.eyebrow, Modifier.weight(1f))
+                FlowCaption(state, host, colors, eyebrow, Modifier.weight(1f))
                 when {
                     state.stage != FlowStage.SIGNED_OUT -> PlayButton(state.stage, colors, state.onToggle)
                     !largeText -> SignInButton(colors, state.onSignIn)
@@ -209,12 +230,23 @@ private fun FlowCaption(state: FlowCardState, host: FlowUiHost, colors: FlowColo
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 16.sp),
             color = eyebrow,
         )
-        Text(
-            text = stringResource(Res.string.flow_title),
-            style = MaterialTheme.typography.headlineLarge,
-            color = colors.ink,
-            modifier = Modifier.semantics { heading() },
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(Res.string.flow_title),
+                style = MaterialTheme.typography.headlineLarge,
+                color = colors.ink,
+                modifier = Modifier.weight(1f, fill = false).semantics { heading() },
+            )
+            // As on the shelves whose heading opens a page.
+            if (state.stage != FlowStage.SIGNED_OUT && !LocalDensity.current.isLargeText) {
+                Icon(
+                    imageVector = BitChordIcons.ChevronRight,
+                    contentDescription = null,
+                    tint = colors.muted,
+                    modifier = Modifier.padding(start = 2.dp).size(24.dp),
+                )
+            }
+        }
         val news = state.stage == FlowStage.STARTING || state.stage == FlowStage.NOTHING_FOUND
         Text(
             text = flowLine(state, host),
@@ -227,45 +259,15 @@ private fun FlowCaption(state: FlowCardState, host: FlowUiHost, colors: FlowColo
     }
 }
 
-/**
- * A stream of fine lines that opens as it goes, in the hand of the mood
- * emblems. It flows while the flow plays and rests with it, so that a silent
- * card asks for no frame.
- */
-@Composable
-private fun StreamArt(color: Color, playing: Boolean, modifier: Modifier) {
-    val phase by loopPhase(STREAM_PERIOD_MS, playing)
-    val path = remember { Path() }
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Canvas(modifier.then(RetainedArt).graphicsLayer { if (rtl) scaleX = -1f }) {
-        val stroke = Stroke(1.75.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-        // Faint behind the words, full at the far end.
-        val ink = Brush.horizontalGradient(
-            0f to color.copy(alpha = 0f),
-            0.35f to color.copy(alpha = 0.18f),
-            1f to color.copy(alpha = 0.95f),
-        )
-        for (strand in 0 until STRANDS) {
-            val spread = strand / (STRANDS - 1f) - 0.5f
-            path.reset()
-            for (step in 0..STRAND_STEPS) {
-                val x = step / STRAND_STEPS.toFloat()
-                // Between the logo and the moods at its widest, wherever the swell is.
-                val open = 0.08f + 0.50f * x * x
-                val swell = 0.07f * (0.35f + 0.65f * x) * wave(1.05f * x - phase, spread * 0.28f)
-                val y = 0.45f + 0.11f * x + spread * open + swell
-                if (step == 0) path.moveTo(0f, y * size.height) else path.lineTo(x * size.width, y * size.height)
-            }
-            drawPath(path, ink, style = stroke)
-        }
-    }
-}
-
-private const val STRANDS = 9
-private const val STRAND_STEPS = 48
-private const val STREAM_PERIOD_MS = 9_000
+/** The room the stream has to itself above the text. */
+private val HEADER_TOP = 78.dp
+private val STREAM_TOP = 24.dp
+internal const val FLOW_SEED = 0.37f
+private const val PLAYING_PERIOD_MS = 20_000
+private const val RESTING_PERIOD_MS = 36_000
 private const val TINT_MS = 450
-private const val LARGE_TEXT = 1.3f
+
+private val Density.isLargeText get() = fontScale > 1.3f
 
 /** How much of the ink an unchosen mood is filled with. */
 internal const val PILL_ALPHA = 0.14f
@@ -428,7 +430,7 @@ private fun ShareSlider(host: FlowUiHost, colors: FlowColors, modifier: Modifier
     }
     val name = stringResource(Res.string.flow_share)
     val style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp)
-    val largeText = LocalDensity.current.fontScale > LARGE_TEXT
+    val largeText = LocalDensity.current.isLargeText
     Column(modifier) {
         if (largeText) Text(said, style = style, color = colors.ink)
         Slider(

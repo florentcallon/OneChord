@@ -344,5 +344,6 @@
     <string name="flow_known">아는 곡</string>
     <string name="flow_new">새로운 곡</string>
     <string name="flow_play">내 플로우 재생</string>
+    <string name="flow_open_list">대기열 열기</string>
     <string name="flow_pause">내 플로우 일시중지</string>
 </resources>
