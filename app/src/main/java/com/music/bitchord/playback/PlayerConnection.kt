@@ -321,16 +321,6 @@ fun songFromBundle(b: Bundle): Song {
     )
 }
 
-/** My Flow's share of discoveries changed: what follows the next song is drawn again. */
-fun MediaController.refillFlow() {
-    sendCustomCommand(SessionCommand(ACTION_FLOW_REFILL, Bundle.EMPTY), Bundle.EMPTY)
-}
-
-/** My Flow's mood changed: what follows the current song is drawn again. */
-fun MediaController.resetFlow() {
-    sendCustomCommand(SessionCommand(ACTION_FLOW_RESET, Bundle.EMPTY), Bundle.EMPTY)
-}
-
 /** Flushes the current radio queue to disk before reporting that it started. */
 suspend fun MediaController.commitRadioQueue() {
     sendCustomCommand(

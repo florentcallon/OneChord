@@ -262,10 +262,6 @@ const val ACTION_SWAP_TO_VERSION = "com.music.bitchord.action.SWAP_TO_VERSION"
 const val ACTION_BEGIN_RADIO_QUEUE = "com.music.bitchord.action.BEGIN_RADIO_QUEUE"
 const val ACTION_COMMIT_RADIO_QUEUE = "com.music.bitchord.action.COMMIT_RADIO_QUEUE"
 
-/** Session commands behind My Flow's two settings, the share of discoveries and the mood. */
-const val ACTION_FLOW_REFILL = "com.music.bitchord.action.FLOW_REFILL"
-const val ACTION_FLOW_RESET = "com.music.bitchord.action.FLOW_RESET"
-
 /** Session command behind the player menu's "Upgrade quality". */
 const val ACTION_UPGRADE_QUALITY = "com.music.bitchord.action.UPGRADE_QUALITY"
 
@@ -1140,8 +1136,6 @@ class PlaybackService : MediaLibraryService() {
     private val swapToVersionCommand = SessionCommand(ACTION_SWAP_TO_VERSION, Bundle.EMPTY)
     private val beginRadioQueueCommand = SessionCommand(ACTION_BEGIN_RADIO_QUEUE, Bundle.EMPTY)
     private val commitRadioQueueCommand = SessionCommand(ACTION_COMMIT_RADIO_QUEUE, Bundle.EMPTY)
-    private val flowRefillCommand = SessionCommand(ACTION_FLOW_REFILL, Bundle.EMPTY)
-    private val flowResetCommand = SessionCommand(ACTION_FLOW_RESET, Bundle.EMPTY)
     private val upgradeQualityCommand = SessionCommand(ACTION_UPGRADE_QUALITY, Bundle.EMPTY)
     private val swapVersionCommand = SessionCommand(ACTION_SWAP_VERSION, Bundle.EMPTY)
     private val queueDragCommand = SessionCommand(ACTION_QUEUE_DRAG, Bundle.EMPTY)
@@ -1880,6 +1874,7 @@ class PlaybackService : MediaLibraryService() {
             val avoid = FlowController.avoid()
             FlowController.avoided.collect { flow.onAvoided(avoid) }
         }
+        flow.follow(AppSettings.flowShare, AppSettings.flowMood)
         // A device file's heart, liked from the app, the notification or a widget.
         scope.launch {
             OfflinePlaylists.liked
@@ -10683,8 +10678,6 @@ class PlaybackService : MediaLibraryService() {
                 .add(swapToVersionCommand)
                 .add(beginRadioQueueCommand)
                 .add(commitRadioQueueCommand)
-                .add(flowRefillCommand)
-                .add(flowResetCommand)
                 .add(upgradeQualityCommand)
                 .add(swapVersionCommand)
                 .add(queueDragCommand)
@@ -10759,8 +10752,6 @@ class PlaybackService : MediaLibraryService() {
                 ACTION_SWAP_TO_VERSION -> swapCurrentToVersion(args)
                 ACTION_BEGIN_RADIO_QUEUE -> beginRadioQueue()
                 ACTION_COMMIT_RADIO_QUEUE -> player?.let(::saveQueueSnapshotImmediately)
-                ACTION_FLOW_REFILL -> flow.onShareChanged()
-                ACTION_FLOW_RESET -> flow.onMoodChanged()
                 ACTION_UPGRADE_QUALITY -> upgradeQualityNow()
                 ACTION_SWAP_VERSION -> {
                     val bundle = args.getBundle(EXTRA_SWAP_MEDIA_ITEM)

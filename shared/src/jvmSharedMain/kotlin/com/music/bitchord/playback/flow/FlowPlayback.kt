@@ -7,6 +7,8 @@ import com.music.bitchord.playback.QueueTimeline
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /** Marks the songs of My Flow in a queue. It survives a restart, unlike anything in memory. */
@@ -114,6 +116,15 @@ class FlowPlayback(
         if (queue.offLimits || !isFlow()) return false
         if (queue.playing && needsMore()) start()
         return true
+    }
+
+    /**
+     * Redraws the queue whenever the listener changes a setting, from any
+     * screen. Both must start with their present value, which changes nothing.
+     */
+    fun follow(share: Flow<Float>, mood: Flow<String>) {
+        scope.launch { share.drop(1).collect { onShareChanged() } }
+        scope.launch { mood.drop(1).collect { onMoodChanged() } }
     }
 
     /** The share of discoveries changed: the next song stays, those after it are drawn again. */

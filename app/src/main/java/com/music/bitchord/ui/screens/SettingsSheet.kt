@@ -1181,7 +1181,7 @@ fun SettingsScreen(
                 )
             }
             val avoidedTitle = stringResource(R.string.avoided_title)
-            row(avoidedTitle, "dislike", "artist", "hidden", "flow", "radio", "suggestions") {
+            row(avoidedTitle, stringResource(R.string.avoid_artist), "dislike", "artist", "hidden", "flow", "radio", "suggestions") {
                 SettingsRow(
                     icon = SfIcons.Avoid,
                     title = avoidedTitle,
