@@ -82,8 +82,11 @@ object AppUpdateChecker {
      * ask the repo's old address, kushagrasinghx/BitChord, and reach these
      * releases only through GitHub's redirect for a transferred repo, which
      * lasts as long as no new repo takes that old name.
+     *
+     * OneChord asks its own fork: upstream's APKs carry another package and key,
+     * so they could never install over this app.
      */
-    private const val RELEASE_REPO = "TeamBitChord/BitChord"
+    private const val RELEASE_REPO = "florentcallon/OneChord"
 
     private fun releasesUrl(repo: String) = "https://api.github.com/repos/$repo/releases"
     private fun latestReleaseUrl(repo: String) = "${releasesUrl(repo)}/latest"
