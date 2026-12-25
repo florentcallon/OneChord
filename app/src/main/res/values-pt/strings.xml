@@ -1784,4 +1784,13 @@
     <string name="connect_footer">Funciona na mesma rede Wi-Fi ou Ethernet, no hotspot deste celular e por ancoragem USB. Um PC pareado se reconecta sozinho, mesmo após reiniciar ou mudar de endereço IP.</string>
     <string name="connect_download_pc">Baixar o BitChord para PC</string>
     <string name="connect_download_pc_subtitle">O app para computador, grátis no GitHub</string>
+    <string name="avoid_artist">Não sugerir mais este artista</string>
+    <string name="suggest_artist_again">Voltar a sugerir este artista</string>
+    <string name="artist_avoided">%1$s não será mais sugerido.</string>
+    <string name="artist_suggested_again">%1$s pode voltar a ser sugerido.</string>
+    <string name="avoided_title">Músicas e artistas ocultos</string>
+    <string name="avoided_about">Meu fluxo, as rádios automáticas e o início não os sugerem mais. Você ainda pode tocá-los.</string>
+    <string name="avoided_put_back">Restaurar</string>
+    <string name="avoided_footer">A lista de artistas fica neste telefone.</string>
+    <string name="avoided_empty">Nada está oculto. \"Não curtir\" e \"Não sugerir mais este artista\", no menu de uma música, preenchem esta lista.</string>
 </resources>

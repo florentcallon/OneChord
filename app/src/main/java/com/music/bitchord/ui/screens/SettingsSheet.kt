@@ -210,6 +210,8 @@ fun SettingsScreen(
     onSources: () -> Unit,
     onListenTogether: () -> Unit,
     onWearOs: () -> Unit,
+    /** Opens [AvoidedScreen], under Content preferences. */
+    onAvoided: () -> Unit,
     /** Opens [ConnectScreen]: the BitChord desktop app on the same network. */
     onConnect: () -> Unit = {},
     onSpotifyCanvasAuth: () -> Unit,
@@ -1176,6 +1178,14 @@ fun SettingsScreen(
                     title = customizeHomeTitle,
                     subtitle = stringResource(R.string.customize_home_subtitle),
                     onClick = onCustomizeHome,
+                )
+            }
+            val avoidedTitle = stringResource(R.string.avoided_title)
+            row(avoidedTitle, "dislike", "artist", "hidden", "flow", "radio", "suggestions") {
+                SettingsRow(
+                    icon = SfIcons.Avoid,
+                    title = avoidedTitle,
+                    onClick = onAvoided,
                 )
             }
             val speedDialTitle = stringResource(R.string.speed_dial)

@@ -856,6 +856,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * "Put back", on a song left out of suggestions. The dislike may date from
+     * an earlier session, so it is cleared on the account whatever this session
+     * knows. Refused there, the song goes back on the list.
+     */
+    fun suggestAgain(song: Song) {
+        FlowController.letSongBack(song.videoId)
+        if (!requireSignIn()) return
+        LikeState.set(song.videoId, LikeStatus.INDIFFERENT)
+        viewModelScope.launch {
+            YtMusicRepository.rate(song.videoId, LikeStatus.INDIFFERENT)
+                .onFailure { LikeState.set(song.videoId, LikeStatus.DISLIKE) }
+        }
+    }
+
+    /**
      * Saves the album or playlist [browseId] to the library, or takes it out.
      *
      * Written to the screen first and rolled back if YouTube refuses, for the

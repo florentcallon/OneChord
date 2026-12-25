@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.res.stringResource
+import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.player.playerBarSurface
 import dev.chrisbanes.haze.HazeState
@@ -34,6 +36,8 @@ import dev.chrisbanes.haze.HazeState
 data class QueueActionNotice(
     val id: Int,
     val message: String,
+    /** Takes the action back. Null where it can't be, or where the host has its own way. */
+    val onUndo: (() -> Unit)? = null,
 )
 
 /** Brief queue confirmation shown immediately above the mini player. */
@@ -87,7 +91,11 @@ fun QueueActionNoticeHost(
                         color = Color.White.copy(alpha = if (hazeState != null) 0.75f else 1f),
                         modifier = Modifier.weight(1f).padding(vertical = 16.dp),
                     )
-                    if (actionLabel != null && onAction != null) {
+                    if (current.onUndo != null) {
+                        TextButton(onClick = current.onUndo) {
+                            Text(stringResource(R.string.queue_undo_action), color = Color.White)
+                        }
+                    } else if (actionLabel != null && onAction != null) {
                         TextButton(onClick = onAction) {
                             Text(actionLabel, color = Color.White)
                         }

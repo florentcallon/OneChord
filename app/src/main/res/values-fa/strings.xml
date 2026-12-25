@@ -1543,4 +1543,13 @@
     <string name="smart_track_buffering_subtitle">ذخیره موقت کل آهنگ برای جلوگیری از قطع پخش. فضای ذخیره‌سازی و داده بیشتری مصرف می‌کند</string>
     <string name="connect_download_pc">دانلود BitChord برای رایانه</string>
     <string name="connect_download_pc_subtitle">برنامهٔ دسکتاپ، رایگان در GitHub</string>
+    <string name="avoid_artist">این هنرمند را دیگر پیشنهاد نده</string>
+    <string name="suggest_artist_again">این هنرمند را دوباره پیشنهاد بده</string>
+    <string name="artist_avoided">%1$s دیگر پیشنهاد نمی‌شود.</string>
+    <string name="artist_suggested_again">%1$s دوباره می‌تواند پیشنهاد شود.</string>
+    <string name="avoided_title">آهنگ‌ها و هنرمندان کنارگذاشته‌شده</string>
+    <string name="avoided_about">جریان من، رادیوهای خودکار و صفحهٔ اصلی دیگر آن‌ها را پیشنهاد نمی‌دهند. همچنان می‌توانید خودتان پخششان کنید.</string>
+    <string name="avoided_put_back">بازگرداندن</string>
+    <string name="avoided_footer">فهرست هنرمندان فقط در همین تلفن می‌ماند.</string>
+    <string name="avoided_empty">چیزی کنار گذاشته نشده است. «نپسندیدن» و «این هنرمند را دیگر پیشنهاد نده» در منوی آهنگ این فهرست را پر می‌کنند.</string>
 </resources>

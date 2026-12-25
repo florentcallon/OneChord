@@ -1746,4 +1746,13 @@
     <string name="connect_footer">同じWi-FiまたはEthernetネットワーク、このスマートフォンのテザリング、USBテザリングで利用できます。ペア設定したPCは、再起動やIPアドレスの変更後も自動で再接続します。</string>
     <string name="connect_download_pc">PC版BitChordをダウンロード</string>
     <string name="connect_download_pc_subtitle">デスクトップアプリ（GitHubで無料）</string>
+    <string name="avoid_artist">このアーティストをおすすめしない</string>
+    <string name="suggest_artist_again">このアーティストをまたおすすめする</string>
+    <string name="artist_avoided">%1$s は今後おすすめされません。</string>
+    <string name="artist_suggested_again">%1$s がまたおすすめされるようになりました。</string>
+    <string name="avoided_title">非表示の曲とアーティスト</string>
+    <string name="avoided_about">マイフロー、自動ラジオ、ホームではおすすめされなくなります。自分で再生することはできます。</string>
+    <string name="avoided_put_back">元に戻す</string>
+    <string name="avoided_footer">アーティストのリストはこのスマートフォンにのみ保存されます。</string>
+    <string name="avoided_empty">非表示のものはありません。曲のメニューの「低評価」と「このアーティストをおすすめしない」がこのリストに追加されます。</string>
 </resources>

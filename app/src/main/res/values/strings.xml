@@ -1655,4 +1655,13 @@
     <string name="connect_footer">Works on the same Wi-Fi or Ethernet network, on this phone\'s hotspot, and over USB tethering. A paired PC reconnects by itself, even after a restart or an IP address change.</string>
     <string name="connect_download_pc">Download BitChord for PC</string>
     <string name="connect_download_pc_subtitle">The desktop app, free on GitHub</string>
+    <string name="avoid_artist">Don\'t suggest this artist</string>
+    <string name="suggest_artist_again">Suggest this artist again</string>
+    <string name="artist_avoided">%1$s won\'t be suggested any more.</string>
+    <string name="artist_suggested_again">%1$s can be suggested again.</string>
+    <string name="avoided_title">Hidden songs and artists</string>
+    <string name="avoided_about">My Flow, automatic radios and Home no longer suggest them. You can still play them yourself.</string>
+    <string name="avoided_put_back">Put back</string>
+    <string name="avoided_footer">The list of artists stays on this phone.</string>
+    <string name="avoided_empty">Nothing is hidden. \"Dislike\" on a song and \"Don\'t suggest this artist\" in its menu fill this list.</string>
 </resources>

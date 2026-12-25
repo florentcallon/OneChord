@@ -1745,4 +1745,13 @@
     <string name="connect_footer">適用於相同的 Wi-Fi 或乙太網路、這支手機的熱點，以及 USB 網路共用。已配對的電腦會自動重新連線，即使重新啟動或 IP 位址變更後也一樣。</string>
     <string name="connect_download_pc">下載電腦版 BitChord</string>
     <string name="connect_download_pc_subtitle">桌面應用程式，在 GitHub 上免費取得</string>
+    <string name="avoid_artist">不再推薦此藝人</string>
+    <string name="suggest_artist_again">重新推薦此藝人</string>
+    <string name="artist_avoided">將不再推薦 %1$s。</string>
+    <string name="artist_suggested_again">可以重新推薦 %1$s 了。</string>
+    <string name="avoided_title">已隱藏的歌曲和藝人</string>
+    <string name="avoided_about">我的音樂流、自動電台和首頁不再推薦它們。你仍然可以自己播放。</string>
+    <string name="avoided_put_back">還原</string>
+    <string name="avoided_footer">藝人清單只會保存在這支手機上。</string>
+    <string name="avoided_empty">沒有隱藏任何內容。歌曲選單中的「不喜歡」和「不再推薦此藝人」會加入此清單。</string>
 </resources>

@@ -1685,4 +1685,13 @@
     <string name="connect_footer">Hoạt động trên cùng mạng Wi-Fi hoặc Ethernet, qua điểm phát sóng của điện thoại này và chia sẻ kết nối qua USB. Máy tính đã ghép đôi sẽ tự kết nối lại, kể cả sau khi khởi động lại hoặc đổi địa chỉ IP.</string>
     <string name="connect_download_pc">Tải BitChord cho máy tính</string>
     <string name="connect_download_pc_subtitle">Ứng dụng máy tính, miễn phí trên GitHub</string>
+    <string name="avoid_artist">Không gợi ý nghệ sĩ này nữa</string>
+    <string name="suggest_artist_again">Gợi ý lại nghệ sĩ này</string>
+    <string name="artist_avoided">%1$s sẽ không được gợi ý nữa.</string>
+    <string name="artist_suggested_again">%1$s có thể được gợi ý lại.</string>
+    <string name="avoided_title">Bài hát và nghệ sĩ đã ẩn</string>
+    <string name="avoided_about">Dòng nhạc của tôi, radio tự động và Trang chủ không còn gợi ý chúng. Bạn vẫn có thể tự phát.</string>
+    <string name="avoided_put_back">Khôi phục</string>
+    <string name="avoided_footer">Danh sách nghệ sĩ chỉ nằm trên điện thoại này.</string>
+    <string name="avoided_empty">Chưa ẩn gì. “Không thích” và “Không gợi ý nghệ sĩ này nữa” trong menu bài hát sẽ thêm vào danh sách này.</string>
 </resources>

@@ -1731,4 +1731,13 @@
     <string name="connect_footer">Aynı Wi-Fi veya Ethernet ağında, bu telefonun erişim noktasında ve USB üzerinden internet paylaşımında çalışır. Eşleştirilen bilgisayar, yeniden başlatma veya IP adresi değişikliğinden sonra bile kendiliğinden yeniden bağlanır.</string>
     <string name="connect_download_pc">Bilgisayar için BitChord\'u indir</string>
     <string name="connect_download_pc_subtitle">Masaüstü uygulaması, GitHub\'da ücretsiz</string>
+    <string name="avoid_artist">Bu sanatçıyı artık önerme</string>
+    <string name="suggest_artist_again">Bu sanatçıyı yeniden öner</string>
+    <string name="artist_avoided">%1$s artık önerilmeyecek.</string>
+    <string name="artist_suggested_again">%1$s yeniden önerilebilir.</string>
+    <string name="avoided_title">Gizlenen şarkılar ve sanatçılar</string>
+    <string name="avoided_about">Akışım, otomatik radyolar ve ana sayfa artık bunları önermez. Kendin çalmaya devam edebilirsin.</string>
+    <string name="avoided_put_back">Geri al</string>
+    <string name="avoided_footer">Sanatçı listesi bu telefonda kalır.</string>
+    <string name="avoided_empty">Gizlenen bir şey yok. Bir şarkının menüsündeki “Beğenme” ve “Bu sanatçıyı artık önerme” bu listeyi doldurur.</string>
 </resources>

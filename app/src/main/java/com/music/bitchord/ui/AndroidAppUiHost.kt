@@ -10,9 +10,18 @@ import com.music.bitchord.data.canvas.CanvasArtwork
 import com.music.bitchord.data.canvas.CanvasRepository
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.download.Downloads
+import com.music.bitchord.playback.flow.FlowController
+import com.music.bitchord.playback.flow.FlowMood
 
 /** The shared pages' settings and downloads, answered from the phone's own stores. */
 object AndroidAppUiHost : AppUiHost {
+    override val flow = object : FlowUiHost {
+        override val share = AppSettings.flowShare
+        override val mood = AppSettings.flowMood
+        override val known get() = FlowController.known
+        override fun setShare(share: Float) = AppSettings.setFlowShare(share)
+        override fun setMood(mood: FlowMood) = AppSettings.setFlowMood(mood.key)
+    }
     override val swipeToPlayNext = AppSettings.swipeToPlayNext
     override val pinnedPlaylists = AppSettings.pinnedPlaylists
     override val librarySort = AppSettings.librarySort

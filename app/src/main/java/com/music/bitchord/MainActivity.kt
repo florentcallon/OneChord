@@ -157,7 +157,6 @@ import com.music.bitchord.data.model.usesDeviceLikes
 import com.music.bitchord.data.model.isUnresolvedSpotify
 import com.music.bitchord.data.model.openableArtists
 import com.music.bitchord.data.model.UiState
-import com.music.bitchord.data.model.withoutVideos
 import com.music.bitchord.data.model.UserPlaylist
 import com.music.bitchord.data.model.EntityType
 import com.music.bitchord.data.model.SearchHistoryEntity
@@ -180,6 +179,11 @@ import com.music.bitchord.ui.components.handleDacVolumeKey
 import com.music.bitchord.ui.components.VolumeHud
 import com.music.bitchord.ui.navigation.AppDestination
 import com.music.bitchord.ui.navigation.AppRoute
+import com.music.bitchord.ui.rememberFlowCard
+import com.music.bitchord.ui.rememberVisibleHome
+import com.music.bitchord.ui.components.rememberAvoidArtist
+import com.music.bitchord.sharedui.resources.flow_title
+import com.music.bitchord.ui.screens.AvoidedScreen
 import com.music.bitchord.ui.screens.EqualizerPresetPage
 import com.music.bitchord.ui.screens.SettingsChoicePage
 import com.music.bitchord.ui.components.SpotifyImportAlert
@@ -921,17 +925,7 @@ private fun BitChordApp(
     val hideHomeMoods by AppSettings.hideHomeMoods.collectAsStateWithLifecycle()
     val homeLayout by AppSettings.homeLayout.collectAsStateWithLifecycle()
     // Only what Home draws: Top Picks reads the unfiltered feed from the view model.
-    val visibleHomeState = remember(homeState, hideHomeVideos, hideRecents) {
-        val loaded = homeState as? UiState.Success
-        if (loaded != null && (hideHomeVideos || hideRecents)) {
-            var shelves = loaded.data
-            if (hideRecents) shelves = shelves.filterNot { it.title == YtMusicRepository.RECENT_TITLE }
-            if (hideHomeVideos) shelves = shelves.withoutVideos()
-            UiState.Success(shelves)
-        } else {
-            homeState
-        }
-    }
+    val visibleHomeState = rememberVisibleHome(homeState, hideHomeVideos, hideRecents)
     val homeLoadingMore by viewModel.homeLoadingMore.collectAsStateWithLifecycle()
     val homeChips by viewModel.homeChips.collectAsStateWithLifecycle()
     val selectedHomeChip by viewModel.selectedHomeChip.collectAsStateWithLifecycle()
@@ -942,11 +936,8 @@ private fun BitChordApp(
     }
     val homeChipFeed by viewModel.homeChipFeed.collectAsStateWithLifecycle()
     val homeChipLoadingMore by viewModel.homeChipLoadingMore.collectAsStateWithLifecycle()
-    // A chip's feed goes through the same video filter as the whole one.
-    val visibleHomeChipFeed = remember(homeChipFeed, hideHomeVideos) {
-        val loaded = homeChipFeed as? UiState.Success
-        if (loaded != null && hideHomeVideos) UiState.Success(loaded.data.withoutVideos()) else homeChipFeed
-    }
+    // A chip's feed goes through the same filters as the whole one.
+    val visibleHomeChipFeed = rememberVisibleHome(homeChipFeed, hideHomeVideos)
     val homeRecentlyPlayedLoading by viewModel.homeRecentlyPlayedLoading.collectAsStateWithLifecycle()
     val topPicks by viewModel.topPicks.collectAsStateWithLifecycle()
     val topPicksLoading by viewModel.topPicksLoading.collectAsStateWithLifecycle()
@@ -1204,9 +1195,13 @@ private fun BitChordApp(
         queueNoticeId += 1
         queueNotice = QueueActionNotice(queueNoticeId, message)
     }
+    val showUndoNotice: (String, () -> Unit) -> Unit = { message, undo ->
+        queueNoticeId += 1
+        queueNotice = QueueActionNotice(queueNoticeId, message, onUndo = { queueNotice = null; undo() })
+    }
     LaunchedEffect(queueNotice?.id) {
         val shown = queueNotice ?: return@LaunchedEffect
-        delay(3_000)
+        delay(if (shown.onUndo != null) 6_000 else 3_000)
         if (queueNotice?.id == shown.id) queueNotice = null
     }
     // Why a control did nothing, on the same strip above the mini player that
@@ -1881,6 +1876,19 @@ private fun BitChordApp(
             }
         }
     }
+    val flowCard = rememberFlowCard(
+        player = player,
+        controller = controller,
+        signedIn = signedIn,
+        newRequest = {
+            val request = ++playRequestGeneration
+            { request == playRequestGeneration }
+        },
+        refusedByHost = refusedByHost,
+        onPlayPause = togglePlayPause,
+        onSignIn = { webSession = WebSessionMode.SIGN_IN },
+        onReplacingQueue = { activeRadioSeed = null },
+    )
     /**
      * A Find Your Mood tile, on Home or on its Show all grid: that mood's
      * station, steered by the same scene words the Mood for You card was
@@ -3368,6 +3376,8 @@ private fun BitChordApp(
                                     onCleared = { navigator.pop() },
                                     contentPadding = listPadding,
                                 )
+                            } else if (pageRoute == AppRoute.Avoided) {
+                                AvoidedScreen(viewModel::suggestAgain, contentPadding = listPadding)
                             } else if (pageRoute == AppRoute.WearOs) {
                                 WearOsScreen(contentPadding = listPadding)
                             } else if (pageRoute == AppRoute.Connect) {
@@ -3447,6 +3457,7 @@ private fun BitChordApp(
                                     onSources = { navigator.push(AppRoute.Sources) },
                                     onListenTogether = { navigator.push(AppRoute.ListenTogether) },
                                     onWearOs = { navigator.push(AppRoute.WearOs) },
+                                    onAvoided = { navigator.push(AppRoute.Avoided) },
                                     onConnect = { navigator.push(AppRoute.Connect) },
                                     onSpotifyCanvasAuth = { showSpotifyCanvasAuth = true },
                                     onAppLanguage = { showAppLanguage = true },
@@ -3759,6 +3770,7 @@ private fun BitChordApp(
                                     replayYear = replayYearBadge,
                                     homeLayout = homeLayout,
                                     onSantaCapTap = playChristmas,
+                                    flow = flowCard,
                                     onTopPickLongPress = { pick ->
                                         pick.browseId?.let { browseId ->
                                             onShelfLongPress(
@@ -4157,6 +4169,7 @@ private fun BitChordApp(
                             AppRoute.Sources -> stringResource(R.string.sources)
                             AppRoute.ListenTogether -> stringResource(R.string.listen_together)
                             AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
+                            AppRoute.Avoided -> stringResource(R.string.avoided_title)
                             AppRoute.Connect -> stringResource(R.string.connect_to_pc)
                             AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
                             AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
@@ -4941,6 +4954,12 @@ private fun BitChordApp(
                         BrowseType.ALBUM,
                     )
                 },
+                onAvoidArtist = rememberAvoidArtist(
+                    song = song,
+                    // The strip is above the mini player, out of sight under the player.
+                    showUndo = showUndoNotice.takeUnless { fromPlayer && playerRaised },
+                    onDone = { songActions = null },
+                ),
                 onOpenArtist = { credited ->
                     // One credit has one page; a collaboration has one per
                     // name, and the menu row alone cannot say which was meant.
@@ -7048,15 +7067,17 @@ private fun HomeLayoutEditorHost(
 ) {
     // Titles here are only ever seen in the editor, so they use the app's
     // language even when YouTube names a shelf in another.
+    val flowTitle = org.jetbrains.compose.resources.stringResource(SharedRes.string.flow_title)
     val topPicksTitle = stringResource(R.string.home_section_top_picks)
     val moodsTitle = stringResource(R.string.find_your_mood)
     val recentsTitle = stringResource(R.string.shelf_recents)
     val speedDialTitle = stringResource(R.string.speed_dial)
     // Read here rather than passed in, to keep [BitChordApp] under its size limit.
     val speedDial by AppSettings.homeSpeedDial.collectAsStateWithLifecycle()
-    val sections = remember(state, includeTopPicks, includeMoods, speedDial, topPicksTitle, moodsTitle, recentsTitle, speedDialTitle) {
+    val sections = remember(state, includeTopPicks, includeMoods, speedDial, flowTitle, topPicksTitle, moodsTitle, recentsTitle, speedDialTitle) {
         homeSectionsFor(
             state = state,
+            flowTitle = flowTitle,
             topPicksTitle = topPicksTitle,
             moodsTitle = moodsTitle,
             recentsTitle = recentsTitle,
@@ -7078,6 +7099,7 @@ private fun HomeLayoutEditorHost(
  */
 private fun homeSectionsFor(
     state: UiState<List<HomeShelf>>,
+    flowTitle: String,
     topPicksTitle: String,
     moodsTitle: String,
     recentsTitle: String,
@@ -7089,6 +7111,7 @@ private fun homeSectionsFor(
      */
     speedDialTitle: String? = null,
 ): List<HomeSectionPref> = buildList {
+    add(HomeSectionPref(HomeLayout.FLOW, flowTitle))
     if (includeTopPicks) add(HomeSectionPref(HomeLayout.TOP_PICKS, topPicksTitle))
     val shelves = (state as? UiState.Success)?.data.orEmpty()
     val speedDialShelf = speedDialTitle?.let {
