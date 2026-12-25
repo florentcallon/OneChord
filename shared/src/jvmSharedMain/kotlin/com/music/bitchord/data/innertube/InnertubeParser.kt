@@ -18,6 +18,7 @@ import com.music.bitchord.data.model.MoodGenreSection
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.shelfLayoutFor
+import com.music.bitchord.playback.flow.moodBit
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.SongMenu
 import com.music.bitchord.data.model.SubscriptionState
@@ -1416,6 +1417,33 @@ object InnertubeParser {
             out[song.videoId] = song
         }
         return out.values.toList()
+    }
+
+    /**
+     * The moods YouTube Music lends the song a radio was started from, as
+     * [moodBit]s: above the queue it offers to keep only the relaxing songs,
+     * the lively ones and so on, whichever apply. Each chip names its station,
+     * `RDATm<code>v<videoId>`, and the code doesn't depend on the language.
+     * Chips for decades, genres and the like say nothing about mood.
+     *
+     * Null when there are no chips at all. YouTube sometimes answers with a
+     * bare queue, and that is not the same as a song without a mood.
+     */
+    fun parseRadioMoods(root: JsonElement): Int? {
+        val chips = collectRenderers(root, "chipCloudChipRenderer")
+        if (chips.isEmpty()) return null
+        return chips.flatMap { collectStrings(it, "playlistId") }
+            .mapNotNull { MOOD_RADIO.matchEntire(it)?.groupValues?.get(1)?.single() }
+            .fold(0) { moods, code -> moods or moodBit(code) }
+    }
+
+    private val MOOD_RADIO = Regex("""RDATm(.)v[\w-]{11}""")
+
+    private fun collectStrings(node: JsonElement, key: String): List<String> = when (node) {
+        is JsonObject -> listOfNotNull((node[key] as? JsonPrimitive)?.contentOrNull) +
+            node.values.flatMap { collectStrings(it, key) }
+        is JsonArray -> node.flatMap { collectStrings(it, key) }
+        else -> emptyList()
     }
 
     /** One row of a watch queue as a [Song], or null for a row with no id or title. */
