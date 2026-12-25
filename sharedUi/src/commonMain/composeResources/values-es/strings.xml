@@ -237,4 +237,32 @@
         <item quantity="one">%1$d elemento</item>
         <item quantity="other">%1$d elementos</item>
     </plurals>
+    <string name="flow_title">Mi flujo</string>
+    <string name="flow_endless">Sin fin, a partir de las canciones que conoces.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">Sin fin, a partir de la canción que conoces.</item>
+        <item quantity="other">Sin fin, a partir de las %1$s canciones que conoces.</item>
+    </plurals>
+    <string name="flow_now_playing">Sonando: %1$s • %2$s</string>
+    <string name="flow_preparing">Preparando…</string>
+    <string name="flow_preparing_meanwhile">Preparando… Tu música sigue sonando mientras tanto.</string>
+    <string name="flow_sign_in">Conecta tu cuenta para partir de las canciones que te gustan.</string>
+    <string name="flow_nothing_found">Mi flujo no ha encontrado canciones. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="flow_mood_all">Todo</string>
+    <string name="flow_mood_calm">Tranquilo</string>
+    <string name="flow_mood_focus">Concentración</string>
+    <string name="flow_mood_energy">Energía</string>
+    <string name="flow_mood_workout">Entrenamiento</string>
+    <string name="flow_mood_party">Fiesta</string>
+    <string name="flow_share">Proporción de descubrimientos</string>
+    <string name="flow_only_known">Solo canciones conocidas</string>
+    <string name="flow_only_discoveries">Solo descubrimientos</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">%1$d descubrimiento de cada 10 canciones</item>
+        <item quantity="other">%1$d descubrimientos de cada 10 canciones</item>
+    </plurals>
+    <string name="flow_known">Conocidas</string>
+    <string name="flow_new">Descubrimientos</string>
+    <string name="flow_play">Reproducir Mi flujo</string>
+    <string name="flow_pause">Pausar Mi flujo</string>
 </resources>

@@ -417,4 +417,14 @@ class FlowPlaybackTest {
         }
         assertEquals(listOf("x", "a"), queue.ids)
     }
+
+    /** Told from the end: a song queued by hand can be playing in the middle of a flow. */
+    @Test
+    fun aQueueIsAFlowWhateverIsPlaying() {
+        val flow = song("f").asFlow("Mon flux")
+        val byHand = song("h").copy(queueTier = QueueTier.USER_QUEUE)
+        assertTrue(listOf(song("x"), flow, byHand).isFlow())
+        assertFalse(listOf(flow, song("radio").copy(queueTier = QueueTier.AUTOPLAY)).isFlow())
+        assertFalse(emptyList<Song>().isFlow())
+    }
 }

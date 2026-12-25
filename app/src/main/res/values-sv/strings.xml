@@ -1639,4 +1639,13 @@
     <string name="connect_footer">Fungerar i samma Wi-Fi- eller Ethernet-nätverk, via telefonens surfzon och via USB-internetdelning. En parkopplad dator återansluter själv, även efter omstart eller byte av IP-adress.</string>
     <string name="connect_download_pc">Ladda ner BitChord för dator</string>
     <string name="connect_download_pc_subtitle">Datorappen, gratis på GitHub</string>
+    <string name="avoid_artist">Föreslå inte den här artisten</string>
+    <string name="suggest_artist_again">Föreslå den här artisten igen</string>
+    <string name="artist_avoided">%1$s föreslås inte längre.</string>
+    <string name="artist_suggested_again">%1$s kan föreslås igen.</string>
+    <string name="avoided_title">Dolda låtar och artister</string>
+    <string name="avoided_about">Mitt flöde, automatisk radio och Hem föreslår dem inte längre. Du kan fortfarande spela dem själv.</string>
+    <string name="avoided_put_back">Återställ</string>
+    <string name="avoided_footer">Listan över artister stannar på den här telefonen.</string>
+    <string name="avoided_empty">Inget är dolt. ”Ogilla” och ”Föreslå inte den här artisten” i en låts meny fyller listan.</string>
 </resources>

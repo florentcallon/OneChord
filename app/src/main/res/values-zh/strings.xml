@@ -1745,4 +1745,13 @@
     <string name="connect_footer">适用于同一 Wi-Fi 或以太网、本手机的热点以及 USB 网络共享。已配对的电脑会自动重新连接，即使重启或 IP 地址变更后也一样。</string>
     <string name="connect_download_pc">下载电脑版 BitChord</string>
     <string name="connect_download_pc_subtitle">桌面应用，在 GitHub 上免费获取</string>
+    <string name="avoid_artist">不再推荐此艺人</string>
+    <string name="suggest_artist_again">重新推荐此艺人</string>
+    <string name="artist_avoided">将不再推荐 %1$s。</string>
+    <string name="artist_suggested_again">可以重新推荐 %1$s 了。</string>
+    <string name="avoided_title">已隐藏的歌曲和艺人</string>
+    <string name="avoided_about">我的音乐流、自动电台和首页不再推荐它们。你仍然可以自己播放。</string>
+    <string name="avoided_put_back">恢复</string>
+    <string name="avoided_footer">艺人列表只保存在这部手机上。</string>
+    <string name="avoided_empty">没有隐藏任何内容。歌曲菜单中的“不喜欢”和“不再推荐此艺人”会添加到此列表。</string>
 </resources>

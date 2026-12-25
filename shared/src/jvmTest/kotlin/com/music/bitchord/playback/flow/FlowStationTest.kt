@@ -82,15 +82,35 @@ class FlowStationTest {
         assertEquals(emptyList(), station(library, wait = 50).start())
     }
 
+    /** The card says how many songs it starts from, before anything is asked for. */
     @Test
-    fun startingIsAnnouncedUntilTheSongsAreReady() = test {
-        val library = Library(songs('k', 40, artists = 20)).apply { gate = CompletableDeferred() }
+    fun theNextLaunchRemembersHowManySongsAreKnown() = test {
+        val first = station(Library(songs('k', 40, artists = 20)))
+        first.start()
+        assertEquals(40, first.known.value)
+        until { file("flux-connus.txt").exists() }
+        now += 48 * 3600
+        val library = Library(songs('k', 40, artists = 20))
         val station = station(library)
-        val served = async { station.start() }
-        station.state.first { it.preparing }
-        library.gate!!.complete(Unit)
-        served.await()
-        assertEquals(FlowStation.State(known = 40, preparing = false), station.state.value)
+        station.known.first { it == 40 }
+        assertEquals(0, library.opened)
+        // That number alone must not pass for songs that are ready to play.
+        assertEquals(6, station.start().size)
+
+        val other = station(Library(null), listener = "b:1")
+        delay(30)
+        assertEquals(0, other.known.value)
+    }
+
+    @Test
+    fun aSongCanBeLetBackIn() = test {
+        val station = station(Library(null))
+        val id = idOf('d', 1)
+        station.onRatings(mapOf(id to LikeStatus.DISLIKE)) { null }
+        station.avoided.first { it.songs.isNotEmpty() }
+        station.letSongBack(id)
+        station.avoided.first { it.songs.isEmpty() }
+        until { file("je-n-aime-pas.txt").exists() && id !in text("je-n-aime-pas.txt") }
     }
 
     @Test
@@ -149,7 +169,7 @@ class FlowStationTest {
         station.onListener("b:1")
         gate.complete(Unit)
         assertEquals(emptyList(), old.await())
-        assertEquals(0, station.state.value.known)
+        assertEquals(0, station.known.value)
         assertFalse(file("flux-connus.txt").exists())
     }
 

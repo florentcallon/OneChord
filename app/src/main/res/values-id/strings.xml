@@ -1745,4 +1745,13 @@
     <string name="connect_footer">Berfungsi di jaringan Wi-Fi atau Ethernet yang sama, di hotspot ponsel ini, dan lewat tethering USB. PC yang sudah tersambung akan terhubung kembali sendiri, bahkan setelah dimulai ulang atau berganti alamat IP.</string>
     <string name="connect_download_pc">Unduh BitChord untuk PC</string>
     <string name="connect_download_pc_subtitle">Aplikasi desktop, gratis di GitHub</string>
+    <string name="avoid_artist">Jangan sarankan artis ini</string>
+    <string name="suggest_artist_again">Sarankan artis ini lagi</string>
+    <string name="artist_avoided">%1$s tidak akan disarankan lagi.</string>
+    <string name="artist_suggested_again">%1$s dapat disarankan lagi.</string>
+    <string name="avoided_title">Lagu dan artis tersembunyi</string>
+    <string name="avoided_about">Alur Saya, radio otomatis, dan Beranda tidak lagi menyarankannya. Kamu tetap bisa memutarnya sendiri.</string>
+    <string name="avoided_put_back">Kembalikan</string>
+    <string name="avoided_footer">Daftar artis tetap berada di ponsel ini.</string>
+    <string name="avoided_empty">Tidak ada yang disembunyikan. “Tidak suka” dan “Jangan sarankan artis ini” di menu lagu mengisi daftar ini.</string>
 </resources>

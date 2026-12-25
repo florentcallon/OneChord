@@ -25,7 +25,7 @@ object FlowController : FlowSource {
 
     private lateinit var station: FlowStation
 
-    val state: StateFlow<FlowStation.State> get() = station.state
+    val known: StateFlow<Int> get() = station.known
     val avoided: StateFlow<Avoided> get() = station.avoided
 
     private val share get() = AppSettings.flowShare.value
@@ -54,6 +54,8 @@ object FlowController : FlowSource {
     suspend fun avoid(): Avoid = if (::station.isInitialized) station.avoid() else Avoid()
 
     fun setArtistAvoided(name: String, id: String?, on: Boolean) = station.setArtistAvoided(name, id, on)
+
+    fun letSongBack(videoId: String) = station.letSongBack(videoId)
 
     /** The first songs of a flow, to be queued under [label]. Empty if there is nothing to play. */
     suspend fun start(label: String): List<Song> = station.start(share, mood).map { it.asFlow(label) }

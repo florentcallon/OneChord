@@ -236,4 +236,30 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d件</item>
     </plurals>
+    <string name="flow_title">マイフロー</string>
+    <string name="flow_endless">知っている曲をもとに、終わりなく再生します。</string>
+    <plurals name="flow_endless_from">
+        <item quantity="other">知っている %1$s 曲をもとに、終わりなく再生します。</item>
+    </plurals>
+    <string name="flow_now_playing">再生中: %1$s • %2$s</string>
+    <string name="flow_preparing">準備中…</string>
+    <string name="flow_preparing_meanwhile">準備中… その間も音楽は再生されます。</string>
+    <string name="flow_sign_in">アカウントを接続すると、好きな曲から始められます。</string>
+    <string name="flow_nothing_found">マイフローで曲が見つかりませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="flow_mood_all">すべて</string>
+    <string name="flow_mood_calm">リラックス</string>
+    <string name="flow_mood_focus">集中</string>
+    <string name="flow_mood_energy">エネルギー</string>
+    <string name="flow_mood_workout">ワークアウト</string>
+    <string name="flow_mood_party">パーティー</string>
+    <string name="flow_share">新しい曲の割合</string>
+    <string name="flow_only_known">知っている曲だけ</string>
+    <string name="flow_only_discoveries">新しい曲だけ</string>
+    <plurals name="flow_discoveries">
+        <item quantity="other">10 曲中 %1$d 曲が新しい曲</item>
+    </plurals>
+    <string name="flow_known">知っている曲</string>
+    <string name="flow_new">新しい曲</string>
+    <string name="flow_play">マイフローを再生</string>
+    <string name="flow_pause">マイフローを一時停止</string>
 </resources>

@@ -128,6 +128,8 @@ fun SongActionsMenu(
      * straight away or a collaboration gets a picker.
      */
     onOpenArtist: (List<ArtistRef>) -> Unit,
+    /** Stops suggesting the song's artist, or starts again. Null hides the row. See [rememberAvoidArtist]. */
+    onAvoidArtist: AvoidArtistAction? = null,
     modifier: Modifier = Modifier,
     onRemoveFromPlaylist: (() -> Unit)? = null,
     /**
@@ -392,6 +394,15 @@ fun SongActionsMenu(
                 accent = palette.accent,
                 description = song.artist.takeIf { it.isNotBlank() },
             ) { onOpenArtist(creditedArtists) }
+        }
+        onAvoidArtist?.let {
+            ActionRow(
+                SfIcons.Avoid,
+                stringResource(if (it.avoided) R.string.suggest_artist_again else R.string.avoid_artist),
+                accent = palette.accent,
+                description = it.artist,
+                onClick = it.toggle,
+            )
         }
         ActionRow(SfIcons.Info, stringResource(R.string.song_info), accent = palette.accent) {
             showingSongInfo = true

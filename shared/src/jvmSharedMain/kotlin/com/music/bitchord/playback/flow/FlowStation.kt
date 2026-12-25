@@ -1,5 +1,6 @@
 package com.music.bitchord.playback.flow
 
+import com.music.bitchord.data.model.ArtistRef
 import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.Song
 import kotlinx.coroutines.CoroutineScope
@@ -10,7 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
@@ -22,7 +22,11 @@ import java.io.IOException
 import kotlin.random.Random
 
 /** What My Flow leaves out, as the settings show it. */
-data class Avoided(val songs: List<Song> = emptyList(), val artists: List<AvoidedArtist> = emptyList())
+data class Avoided(val songs: List<Song> = emptyList(), val artists: List<AvoidedArtist> = emptyList()) {
+    operator fun contains(artist: ArtistRef): Boolean = artists.any {
+        it.name.equals(artist.name.trim(), ignoreCase = true) || (it.id != null && it.id == artist.browseId)
+    }
+}
 
 /**
  * My Flow for whoever is signed in: reads their library, keeps what it learns
@@ -45,9 +49,6 @@ class FlowStation(
     private val saveAfterMs: Long = 2_000,
     private val startWithinMs: Long = 8_000,
 ) {
-    /** How many songs the flow knows, and whether it is getting ready to start. */
-    data class State(val known: Int = 0, val preparing: Boolean = false)
-
     /** One listener's songs. [listener] is null when nobody is signed in. */
     private inner class Library(val listener: String?) {
         val engine = FlowEngine(random)
@@ -56,6 +57,9 @@ class FlowStation(
         var readAt = 0L
         var complete = false
 
+        /** How many songs can be drawn from. */
+        val ready = MutableStateFlow(0)
+
         val isCurrent get() = library === this
     }
 
@@ -63,10 +67,11 @@ class FlowStation(
 
     private val drawing = Mutex()
     private val unsaved = HashSet<String>()
-    private var starting = 0
 
-    private val _state = MutableStateFlow(State())
-    val state: StateFlow<State> = _state.asStateFlow()
+    private val _known = MutableStateFlow(0)
+
+    /** How many songs the flow knows. Until it is started, how many it knew last time. */
+    val known: StateFlow<Int> = _known.asStateFlow()
 
     private val _avoided = MutableStateFlow(Avoided())
     val avoided: StateFlow<Avoided> = _avoided.asStateFlow()
@@ -85,31 +90,31 @@ class FlowStation(
     /** Somebody else is listening. Signing out also erases the songs kept for the next launch. */
     fun onListener(listener: String?) {
         if (listener == library.listener) return
-        library = Library(listener)
-        _state.update { it.copy(known = 0) }
-        if (listener == null) scope.launch { File(dir, KNOWN).delete() }
+        val library = Library(listener).also { library = it }
+        _known.value = 0
+        scope.launch {
+            if (listener == null) {
+                File(dir, KNOWN).delete()
+            } else {
+                val kept = parseKnown(text(KNOWN))?.takeIf { it.account == accountKey(listener) } ?: return@launch
+                if (library.isCurrent && library.ready.value == 0) _known.value = kept.songs.size
+            }
+        }
     }
 
     /** The first songs of a flow, as soon as enough of the library is known. Empty if there is nothing to play. */
     suspend fun start(share: Float, mood: FlowMood): List<Song> = onScope {
         val library = library
-        starting++
-        _state.update { it.copy(preparing = true) }
-        try {
-            val reading = read(library, RETRY_WHEN_ASKED)
-            val enough = scope.launch { state.first { it.known >= ENOUGH_TO_START } }
-            withTimeoutOrNull(startWithinMs) {
-                select {
-                    reading.onJoin {}
-                    enough.onJoin {}
-                }
+        val reading = read(library, RETRY_WHEN_ASKED)
+        val enough = scope.launch { library.ready.first { it >= ENOUGH_TO_START } }
+        withTimeoutOrNull(startWithinMs) {
+            select {
+                reading.onJoin {}
+                enough.onJoin {}
             }
-            enough.cancel()
-            draw(library, share, mood)
-        } finally {
-            starting--
-            _state.update { it.copy(preparing = starting > 0) }
         }
+        enough.cancel()
+        draw(library, share, mood)
     }
 
     /** The songs that follow. */
@@ -172,6 +177,15 @@ class FlowStation(
         }
     }
 
+    /** A disliked song may be suggested again. Its rating is not this class's business. */
+    fun letSongBack(videoId: String) {
+        scope.launch {
+            val avoid = avoid()
+            avoid.setSong(Song(videoId, title = "", artist = "", thumbnailUrl = null), false)
+            avoidedChanged(avoid)
+        }
+    }
+
     private fun avoidedChanged(avoid: Avoid) {
         library.engine.forget(avoid)
         _avoided.value = Avoided(avoid.songs, avoid.artists)
@@ -211,7 +225,8 @@ class FlowStation(
         if (!library.isCurrent) return false
         if (liked) songs.mapTo(library.liked) { it.videoId }
         library.engine.learn(songs)
-        _state.update { it.copy(known = library.engine.knownCount) }
+        library.ready.value = library.engine.knownCount
+        _known.value = library.engine.knownCount
         return true
     }
 

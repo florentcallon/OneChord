@@ -237,4 +237,32 @@
         <item quantity="one">%1$d élément</item>
         <item quantity="other">%1$d éléments</item>
     </plurals>
+    <string name="flow_title">Mon flux</string>
+    <string name="flow_endless">Sans fin, à partir des titres que tu connais.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">Sans fin, à partir du titre que tu connais.</item>
+        <item quantity="other">Sans fin, à partir des %1$s titres que tu connais.</item>
+    </plurals>
+    <string name="flow_now_playing">En cours : %1$s • %2$s</string>
+    <string name="flow_preparing">Préparation…</string>
+    <string name="flow_preparing_meanwhile">Préparation… Ta musique continue en attendant.</string>
+    <string name="flow_sign_in">Connecte ton compte pour partir des titres que tu aimes.</string>
+    <string name="flow_nothing_found">Mon flux n'a trouvé aucun titre. Vérifie ta connexion, puis réessaie.</string>
+    <string name="flow_mood_all">Tout</string>
+    <string name="flow_mood_calm">Calme</string>
+    <string name="flow_mood_focus">Concentration</string>
+    <string name="flow_mood_energy">Énergie</string>
+    <string name="flow_mood_workout">Entraînement</string>
+    <string name="flow_mood_party">Fête</string>
+    <string name="flow_share">Part de découvertes</string>
+    <string name="flow_only_known">Que des titres connus</string>
+    <string name="flow_only_discoveries">Que des découvertes</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">%1$d découverte sur 10 titres</item>
+        <item quantity="other">%1$d découvertes sur 10 titres</item>
+    </plurals>
+    <string name="flow_known">Connus</string>
+    <string name="flow_new">Découvertes</string>
+    <string name="flow_play">Lancer Mon flux</string>
+    <string name="flow_pause">Mettre Mon flux en pause</string>
 </resources>

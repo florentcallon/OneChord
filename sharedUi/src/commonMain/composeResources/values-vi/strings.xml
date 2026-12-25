@@ -236,4 +236,30 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d mục</item>
     </plurals>
+    <string name="flow_title">Dòng nhạc của tôi</string>
+    <string name="flow_endless">Bất tận, bắt đầu từ những bài hát bạn biết.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="other">Bất tận, bắt đầu từ %1$s bài hát bạn biết.</item>
+    </plurals>
+    <string name="flow_now_playing">Đang phát: %1$s • %2$s</string>
+    <string name="flow_preparing">Đang chuẩn bị…</string>
+    <string name="flow_preparing_meanwhile">Đang chuẩn bị… Nhạc của bạn vẫn tiếp tục phát.</string>
+    <string name="flow_sign_in">Kết nối tài khoản để bắt đầu từ những bài hát bạn thích.</string>
+    <string name="flow_nothing_found">Dòng nhạc của tôi không tìm thấy bài hát nào. Hãy kiểm tra kết nối rồi thử lại.</string>
+    <string name="flow_mood_all">Tất cả</string>
+    <string name="flow_mood_calm">Thư thái</string>
+    <string name="flow_mood_focus">Tập trung</string>
+    <string name="flow_mood_energy">Năng lượng</string>
+    <string name="flow_mood_workout">Tập luyện</string>
+    <string name="flow_mood_party">Tiệc tùng</string>
+    <string name="flow_share">Tỷ lệ khám phá</string>
+    <string name="flow_only_known">Chỉ bài hát quen thuộc</string>
+    <string name="flow_only_discoveries">Chỉ bài hát mới</string>
+    <plurals name="flow_discoveries">
+        <item quantity="other">%1$d khám phá trong 10 bài hát</item>
+    </plurals>
+    <string name="flow_known">Quen thuộc</string>
+    <string name="flow_new">Khám phá</string>
+    <string name="flow_play">Phát Dòng nhạc của tôi</string>
+    <string name="flow_pause">Tạm dừng Dòng nhạc của tôi</string>
 </resources>

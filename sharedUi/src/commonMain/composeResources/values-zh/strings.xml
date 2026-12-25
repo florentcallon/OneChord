@@ -236,4 +236,30 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d 项</item>
     </plurals>
+    <string name="flow_title">我的音乐流</string>
+    <string name="flow_endless">以你熟悉的歌曲为起点，无尽播放。</string>
+    <plurals name="flow_endless_from">
+        <item quantity="other">以你熟悉的 %1$s 首歌曲为起点，无尽播放。</item>
+    </plurals>
+    <string name="flow_now_playing">正在播放：%1$s • %2$s</string>
+    <string name="flow_preparing">正在准备…</string>
+    <string name="flow_preparing_meanwhile">正在准备… 当前音乐会继续播放。</string>
+    <string name="flow_sign_in">连接你的账号，从你喜欢的歌曲开始。</string>
+    <string name="flow_nothing_found">我的音乐流没有找到歌曲。请检查网络连接后重试。</string>
+    <string name="flow_mood_all">全部</string>
+    <string name="flow_mood_calm">平静</string>
+    <string name="flow_mood_focus">专注</string>
+    <string name="flow_mood_energy">活力</string>
+    <string name="flow_mood_workout">健身</string>
+    <string name="flow_mood_party">派对</string>
+    <string name="flow_share">新发现的比例</string>
+    <string name="flow_only_known">只播放熟悉的歌曲</string>
+    <string name="flow_only_discoveries">只播放新发现</string>
+    <plurals name="flow_discoveries">
+        <item quantity="other">每 10 首中有 %1$d 首新发现</item>
+    </plurals>
+    <string name="flow_known">熟悉</string>
+    <string name="flow_new">新发现</string>
+    <string name="flow_play">播放我的音乐流</string>
+    <string name="flow_pause">暂停我的音乐流</string>
 </resources>

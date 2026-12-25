@@ -237,4 +237,32 @@
         <item quantity="one">%1$d Element</item>
         <item quantity="other">%1$d Elemente</item>
     </plurals>
+    <string name="flow_title">Mein Flow</string>
+    <string name="flow_endless">Endlos, ausgehend von den Titeln, die du kennst.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">Endlos, ausgehend von dem %1$s Titel, den du kennst.</item>
+        <item quantity="other">Endlos, ausgehend von den %1$s Titeln, die du kennst.</item>
+    </plurals>
+    <string name="flow_now_playing">Läuft gerade: %1$s • %2$s</string>
+    <string name="flow_preparing">Wird vorbereitet…</string>
+    <string name="flow_preparing_meanwhile">Wird vorbereitet… Deine Musik läuft solange weiter.</string>
+    <string name="flow_sign_in">Verbinde dein Konto, um von deinen Lieblingstiteln auszugehen.</string>
+    <string name="flow_nothing_found">Mein Flow hat keine Titel gefunden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="flow_mood_all">Alle</string>
+    <string name="flow_mood_calm">Ruhig</string>
+    <string name="flow_mood_focus">Konzentration</string>
+    <string name="flow_mood_energy">Energie</string>
+    <string name="flow_mood_workout">Training</string>
+    <string name="flow_mood_party">Party</string>
+    <string name="flow_share">Anteil an Entdeckungen</string>
+    <string name="flow_only_known">Nur bekannte Titel</string>
+    <string name="flow_only_discoveries">Nur Entdeckungen</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">%1$d Entdeckung auf 10 Titel</item>
+        <item quantity="other">%1$d Entdeckungen auf 10 Titel</item>
+    </plurals>
+    <string name="flow_known">Bekannt</string>
+    <string name="flow_new">Entdeckungen</string>
+    <string name="flow_play">Mein Flow abspielen</string>
+    <string name="flow_pause">Mein Flow pausieren</string>
 </resources>

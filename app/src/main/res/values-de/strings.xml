@@ -1774,4 +1774,13 @@
     <string name="connect_footer">Funktioniert im selben WLAN- oder Ethernet-Netzwerk, über den Hotspot dieses Telefons und per USB-Tethering. Ein gekoppelter PC verbindet sich von selbst wieder, auch nach einem Neustart oder einem Wechsel der IP-Adresse.</string>
     <string name="connect_download_pc">BitChord für PC herunterladen</string>
     <string name="connect_download_pc_subtitle">Die Desktop-App, kostenlos auf GitHub</string>
+    <string name="avoid_artist">Diesen Künstler nicht mehr vorschlagen</string>
+    <string name="suggest_artist_again">Diesen Künstler wieder vorschlagen</string>
+    <string name="artist_avoided">%1$s wird nicht mehr vorgeschlagen.</string>
+    <string name="artist_suggested_again">%1$s kann wieder vorgeschlagen werden.</string>
+    <string name="avoided_title">Ausgeblendete Titel und Künstler</string>
+    <string name="avoided_about">Mein Flow, automatische Radios und die Startseite schlagen sie nicht mehr vor. Du kannst sie weiterhin selbst abspielen.</string>
+    <string name="avoided_put_back">Zurückholen</string>
+    <string name="avoided_footer">Die Liste der Künstler bleibt auf diesem Telefon.</string>
+    <string name="avoided_empty">Nichts ist ausgeblendet. „Nicht gefällt mir“ und „Diesen Künstler nicht mehr vorschlagen“ im Menü eines Titels füllen diese Liste.</string>
 </resources>

@@ -38,6 +38,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.music.bitchord.ui.haptics.HapticsSettings
 import com.music.bitchord.ui.components.ShelfRow
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,6 +84,7 @@ import com.music.bitchord.data.model.HomeLayout
 import com.music.bitchord.data.model.HomeSectionPref
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.arrange
+import com.music.bitchord.data.model.withSpeedDialLeading
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.ShelfLayout
@@ -210,6 +212,8 @@ fun HomeScreen(
      * Null for no cap, whatever the date.
      */
     onSantaCapTap: (() -> Unit)? = null,
+    /** My Flow's card, the first row by default. Null for none. */
+    flow: FlowCardState? = null,
 ) {
     // Read once: the season does not turn over while Home is on screen.
     val holiday = remember { isHolidaySeason() }
@@ -279,6 +283,10 @@ fun HomeScreen(
                     HomeChipRow(chips, selectedChip, onChipSelect)
                 }
             }
+            // My Flow needs nothing from the feed, so it doesn't wait for it.
+            if (state !is UiState.Success && flow != null && !chipFeed && homeLayout.isVisible(HomeLayout.FLOW)) {
+                flowCard(flow)
+            }
             // Speed dial leads Home once the feed lands (see
             // [withSpeedDialLeading]), so its grid holds that place meanwhile.
             if (state is UiState.Loading && speedDialOn && !chipFeed) {
@@ -339,6 +347,7 @@ fun HomeScreen(
                         isPlaying = isPlaying,
                         // A chip's feed is YouTube's page, not the listener's Home.
                         speedDialGrid = speedDialOn && !chipFeed,
+                        flow = flow.takeUnless { chipFeed },
                     )
                     if (loadingMore) feedMoreSkeleton()
                 }
@@ -437,8 +446,8 @@ private const val CHIP_FILL_ALPHA = 0.1f
  * Home's rows in the listener's order.
  *
  * [shelves] is the feed as it arrived; the layout is an arrangement of keys,
- * so this builds the feed's own order first (Top Picks, the lead shelf, Find
- * Your Mood, the rest) and lets [HomeLayout.arrange] reorder and hide it. A
+ * so this builds the feed's own order first (My Flow, Top Picks, the lead shelf,
+ * Find Your Mood, the rest) and lets [HomeLayout.arrange] reorder and hide it. A
  * row the layout has never seen stays at the end, in feed order, which is how
  * a shelf YouTube has just added, or a built-in added in a later version,
  * appears without the listener having to opt in.
@@ -459,6 +468,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
     currentSong: Song?,
     isPlaying: Boolean,
     speedDialGrid: Boolean,
+    flow: FlowCardState?,
 ) {
     val speedDialKey = if (speedDialGrid) {
         shelves.firstOrNull { isSpeedDialSource(it.title) && it.items.isNotEmpty() }
@@ -467,6 +477,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
         null
     }
     val natural = buildList {
+        if (flow != null) {
+            add(HomeSectionPref(HomeLayout.FLOW, "My Flow"))
+        }
         if (onTopPickClick != null) {
             add(HomeSectionPref(HomeLayout.TOP_PICKS, "Top Picks"))
         }
@@ -487,6 +500,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
         .associateBy { HomeLayout.keyForShelf(it.title, RECENTS_TITLE) }
     layout.arrange(natural).withSpeedDialLeading(speedDialKey, layout).forEach { section ->
         when (section.key) {
+            HomeLayout.FLOW -> flowCard(flow!!)
             HomeLayout.TOP_PICKS -> when {
                 !topPicks.isNullOrEmpty() -> item(key = "top-picks") {
                     TopPicksShelf(
@@ -542,18 +556,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
     }
 }
 
-/**
- * Speed dial at the head of Home, unless the listener has placed its shelf.
- *
- * Switched on, it is the row meant to be at hand, so it leads. A listener who
- * has moved that shelf in the Home editor has said where they want it, and
- * that place stands.
- */
-private fun List<HomeSectionPref>.withSpeedDialLeading(key: String?, layout: HomeLayout): List<HomeSectionPref> {
-    if (key == null || layout.sections.any { it.key == key }) return this
-    val at = indexOfFirst { it.key == key }
-    if (at <= 0) return this
-    return toMutableList().also { it.add(0, it.removeAt(at)) }
+private fun LazyListScope.flowCard(state: FlowCardState) {
+    item(key = "flow") {
+        AppUi.host.flow?.let { FlowCard(state, it) }
+    }
 }
 
 /** The same four-rows-per-page treatment used by an artist's Top songs. */

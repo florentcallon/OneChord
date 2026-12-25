@@ -236,4 +236,30 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d item</item>
     </plurals>
+    <string name="flow_title">Alur Saya</string>
+    <string name="flow_endless">Tanpa henti, berawal dari lagu yang kamu kenal.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="other">Tanpa henti, berawal dari %1$s lagu yang kamu kenal.</item>
+    </plurals>
+    <string name="flow_now_playing">Sedang diputar: %1$s • %2$s</string>
+    <string name="flow_preparing">Menyiapkan…</string>
+    <string name="flow_preparing_meanwhile">Menyiapkan… Musikmu tetap diputar sementara itu.</string>
+    <string name="flow_sign_in">Hubungkan akunmu untuk memulai dari lagu yang kamu suka.</string>
+    <string name="flow_nothing_found">Alur Saya tidak menemukan lagu. Periksa koneksimu, lalu coba lagi.</string>
+    <string name="flow_mood_all">Semua</string>
+    <string name="flow_mood_calm">Tenang</string>
+    <string name="flow_mood_focus">Fokus</string>
+    <string name="flow_mood_energy">Energi</string>
+    <string name="flow_mood_workout">Olahraga</string>
+    <string name="flow_mood_party">Pesta</string>
+    <string name="flow_share">Porsi penemuan baru</string>
+    <string name="flow_only_known">Hanya lagu yang dikenal</string>
+    <string name="flow_only_discoveries">Hanya penemuan baru</string>
+    <plurals name="flow_discoveries">
+        <item quantity="other">%1$d penemuan baru dari 10 lagu</item>
+    </plurals>
+    <string name="flow_known">Dikenal</string>
+    <string name="flow_new">Penemuan baru</string>
+    <string name="flow_play">Putar Alur Saya</string>
+    <string name="flow_pause">Jeda Alur Saya</string>
 </resources>

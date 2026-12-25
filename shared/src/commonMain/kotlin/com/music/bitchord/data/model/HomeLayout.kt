@@ -40,6 +40,9 @@ data class HomeLayout(
     companion object {
         val Default = HomeLayout()
 
+        /** My Flow, the card that starts the endless personal radio. */
+        const val FLOW = "flow"
+
         /** Home's Top Picks for You row. */
         const val TOP_PICKS = "top_picks"
 
@@ -104,4 +107,20 @@ fun HomeLayout.editableSections(natural: List<HomeSectionPref>): List<HomeSectio
     }
     val savedKeys = saved.mapTo(HashSet()) { it.key }
     return saved + natural.filter { it.key !in savedKeys }
+}
+
+/**
+ * These rows with Speed dial, the shelf known by [key], at the head of Home,
+ * unless the listener has placed its shelf.
+ *
+ * Switched on, it is the row meant to be at hand, so it leads, right after My
+ * Flow where that one leads. A listener who has moved the shelf in the Home
+ * editor has said where they want it, and that place stands.
+ */
+fun List<HomeSectionPref>.withSpeedDialLeading(key: String?, layout: HomeLayout): List<HomeSectionPref> {
+    if (key == null || layout.sections.any { it.key == key }) return this
+    val at = indexOfFirst { it.key == key }
+    val head = if (firstOrNull()?.key == HomeLayout.FLOW) 1 else 0
+    if (at <= head) return this
+    return toMutableList().also { it.add(head, it.removeAt(at)) }
 }

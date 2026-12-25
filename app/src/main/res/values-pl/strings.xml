@@ -1826,4 +1826,13 @@
     <string name="connect_footer">Działa w tej samej sieci Wi-Fi lub Ethernet, przez hotspot tego telefonu i przez udostępnianie internetu przez USB. Sparowany komputer łączy się ponownie sam, nawet po restarcie lub zmianie adresu IP.</string>
     <string name="connect_download_pc">Pobierz BitChord na komputer</string>
     <string name="connect_download_pc_subtitle">Aplikacja na komputer, za darmo na GitHubie</string>
+    <string name="avoid_artist">Nie proponuj tego artysty</string>
+    <string name="suggest_artist_again">Proponuj znowu tego artystę</string>
+    <string name="artist_avoided">%1$s – brak dalszych propozycji.</string>
+    <string name="artist_suggested_again">%1$s może znowu się pojawiać.</string>
+    <string name="avoided_title">Ukryte utwory i artyści</string>
+    <string name="avoided_about">Mój flow, automatyczne radia i ekran główny już ich nie proponują. Nadal możesz odtwarzać je samodzielnie.</string>
+    <string name="avoided_put_back">Przywróć</string>
+    <string name="avoided_footer">Lista artystów zostaje na tym telefonie.</string>
+    <string name="avoided_empty">Nic nie jest ukryte. „Nie lubię” i „Nie proponuj tego artysty” w menu utworu wypełniają tę listę.</string>
 </resources>

@@ -1751,4 +1751,13 @@
     <string name="connect_footer">ใช้งานได้บนเครือข่าย Wi-Fi หรือ Ethernet เดียวกัน บนฮอตสปอตของโทรศัพท์เครื่องนี้ และผ่านการแชร์อินเทอร์เน็ตทาง USB PC ที่จับคู่แล้วจะเชื่อมต่อใหม่เอง แม้หลังรีสตาร์ตหรือเปลี่ยนที่อยู่ IP</string>
     <string name="connect_download_pc">ดาวน์โหลด BitChord สำหรับ PC</string>
     <string name="connect_download_pc_subtitle">แอปเดสก์ท็อป ฟรีบน GitHub</string>
+    <string name="avoid_artist">ไม่ต้องแนะนำศิลปินนี้อีก</string>
+    <string name="suggest_artist_again">แนะนำศิลปินนี้อีกครั้ง</string>
+    <string name="artist_avoided">จะไม่แนะนำ %1$s อีก</string>
+    <string name="artist_suggested_again">แนะนำ %1$s ได้อีกครั้ง</string>
+    <string name="avoided_title">เพลงและศิลปินที่ซ่อนไว้</string>
+    <string name="avoided_about">โฟลว์ของฉัน วิทยุอัตโนมัติ และหน้าแรกจะไม่แนะนำรายการเหล่านี้อีก คุณยังเปิดฟังเองได้</string>
+    <string name="avoided_put_back">นำกลับมา</string>
+    <string name="avoided_footer">รายชื่อศิลปินจะอยู่ในโทรศัพท์เครื่องนี้เท่านั้น</string>
+    <string name="avoided_empty">ไม่มีรายการที่ซ่อนไว้ “ไม่ชอบ” และ “ไม่ต้องแนะนำศิลปินนี้อีก” ในเมนูของเพลงจะเพิ่มลงในรายการนี้</string>
 </resources>

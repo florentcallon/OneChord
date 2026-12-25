@@ -334,4 +334,32 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="flow_title">My Flow</string>
+    <string name="flow_endless">Endless, starting from the songs you know.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">Endless, starting from the %1$s song you know.</item>
+        <item quantity="other">Endless, starting from the %1$s songs you know.</item>
+    </plurals>
+    <string name="flow_now_playing">Now playing: %1$s • %2$s</string>
+    <string name="flow_preparing">Getting ready…</string>
+    <string name="flow_preparing_meanwhile">Getting ready… Your music plays on in the meantime.</string>
+    <string name="flow_sign_in">Connect your account to start from the songs you like.</string>
+    <string name="flow_nothing_found">My Flow found no songs. Check your connection, then try again.</string>
+    <string name="flow_mood_all">All</string>
+    <string name="flow_mood_calm">Calm</string>
+    <string name="flow_mood_focus">Focus</string>
+    <string name="flow_mood_energy">Energy</string>
+    <string name="flow_mood_workout">Workout</string>
+    <string name="flow_mood_party">Party</string>
+    <string name="flow_share">Share of discoveries</string>
+    <string name="flow_only_known">Only songs you know</string>
+    <string name="flow_only_discoveries">Only discoveries</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">%1$d discovery out of 10 songs</item>
+        <item quantity="other">%1$d discoveries out of 10 songs</item>
+    </plurals>
+    <string name="flow_known">Known</string>
+    <string name="flow_new">Discoveries</string>
+    <string name="flow_play">Play My Flow</string>
+    <string name="flow_pause">Pause My Flow</string>
 </resources>

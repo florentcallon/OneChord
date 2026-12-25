@@ -66,6 +66,7 @@ import com.composables.sfsymbols.monochrome.SFMusicNote
 import com.composables.sfsymbols.monochrome.SFMusicNoteHouse
 import com.composables.sfsymbols.monochrome.SFMusicNoteList
 import com.composables.sfsymbols.monochrome.SFMusicNoteSlash
+import com.composables.sfsymbols.monochrome.SFNosign
 import com.composables.sfsymbols.monochrome.SFPaintbrushPointed
 import com.composables.sfsymbols.monochrome.SFPencil
 import com.composables.sfsymbols.monochrome.SFPencilTip
@@ -212,6 +213,7 @@ object SfIcons {
     // ---- Menus ----
     val AddToPlaylist: ImageVector by lazy { bold(SfSymbols.Monochrome.SFTextBadgePlus) }
     val Album: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSquareStack) }
+    val Avoid: ImageVector by lazy { bold(SfSymbols.Monochrome.SFNosign) }
     val Artist: ImageVector by lazy { bold(SfSymbols.Monochrome.SFMusicMicrophone) }
     val Bug: ImageVector by lazy { bold(SfSymbols.Monochrome.SFLadybug) }
     val Close: ImageVector by lazy { bold(SfSymbols.Monochrome.SFXmark) }

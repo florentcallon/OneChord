@@ -237,4 +237,32 @@
         <item quantity="one">%1$d आइटम</item>
         <item quantity="other">%1$d आइटम</item>
     </plurals>
+    <string name="flow_title">मेरा फ़्लो</string>
+    <string name="flow_endless">आपके जाने-पहचाने गानों से शुरू, बिना रुके।</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">आपके जाने-पहचाने %1$s गाने से शुरू, बिना रुके।</item>
+        <item quantity="other">आपके जाने-पहचाने %1$s गानों से शुरू, बिना रुके।</item>
+    </plurals>
+    <string name="flow_now_playing">अभी चल रहा है: %1$s • %2$s</string>
+    <string name="flow_preparing">तैयार हो रहा है…</string>
+    <string name="flow_preparing_meanwhile">तैयार हो रहा है… तब तक आपका संगीत चलता रहेगा।</string>
+    <string name="flow_sign_in">अपने पसंदीदा गानों से शुरू करने के लिए अपना खाता जोड़ें।</string>
+    <string name="flow_nothing_found">मेरा फ़्लो को कोई गाना नहीं मिला। अपना कनेक्शन जाँचें, फिर दोबारा कोशिश करें।</string>
+    <string name="flow_mood_all">सभी</string>
+    <string name="flow_mood_calm">शांत</string>
+    <string name="flow_mood_focus">एकाग्रता</string>
+    <string name="flow_mood_energy">ऊर्जा</string>
+    <string name="flow_mood_workout">वर्कआउट</string>
+    <string name="flow_mood_party">पार्टी</string>
+    <string name="flow_share">नई खोजों का हिस्सा</string>
+    <string name="flow_only_known">सिर्फ़ जाने-पहचाने गाने</string>
+    <string name="flow_only_discoveries">सिर्फ़ नई खोजें</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">10 गानों में %1$d नई खोज</item>
+        <item quantity="other">10 गानों में %1$d नई खोजें</item>
+    </plurals>
+    <string name="flow_known">जाने-पहचाने</string>
+    <string name="flow_new">नई खोजें</string>
+    <string name="flow_play">मेरा फ़्लो चलाएँ</string>
+    <string name="flow_pause">मेरा फ़्लो रोकें</string>
 </resources>

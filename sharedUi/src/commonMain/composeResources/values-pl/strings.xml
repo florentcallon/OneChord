@@ -239,4 +239,36 @@
         <item quantity="many">%1$d elementów</item>
         <item quantity="other">%1$d elementu</item>
     </plurals>
+    <string name="flow_title">Mój flow</string>
+    <string name="flow_endless">Bez końca, na podstawie utworów, które znasz.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">Bez końca, na podstawie %1$s utworu, który znasz.</item>
+        <item quantity="few">Bez końca, na podstawie %1$s utworów, które znasz.</item>
+        <item quantity="many">Bez końca, na podstawie %1$s utworów, które znasz.</item>
+        <item quantity="other">Bez końca, na podstawie %1$s utworu, które znasz.</item>
+    </plurals>
+    <string name="flow_now_playing">Teraz odtwarzane: %1$s • %2$s</string>
+    <string name="flow_preparing">Przygotowywanie…</string>
+    <string name="flow_preparing_meanwhile">Przygotowywanie… Twoja muzyka gra dalej.</string>
+    <string name="flow_sign_in">Połącz konto, aby zacząć od utworów, które lubisz.</string>
+    <string name="flow_nothing_found">Mój flow nie znalazł żadnych utworów. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="flow_mood_all">Wszystko</string>
+    <string name="flow_mood_calm">Spokój</string>
+    <string name="flow_mood_focus">Skupienie</string>
+    <string name="flow_mood_energy">Energia</string>
+    <string name="flow_mood_workout">Trening</string>
+    <string name="flow_mood_party">Impreza</string>
+    <string name="flow_share">Udział odkryć</string>
+    <string name="flow_only_known">Tylko znane utwory</string>
+    <string name="flow_only_discoveries">Tylko odkrycia</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">%1$d odkrycie na 10 utworów</item>
+        <item quantity="few">%1$d odkrycia na 10 utworów</item>
+        <item quantity="many">%1$d odkryć na 10 utworów</item>
+        <item quantity="other">%1$d odkrycia na 10 utworów</item>
+    </plurals>
+    <string name="flow_known">Znane</string>
+    <string name="flow_new">Odkrycia</string>
+    <string name="flow_play">Odtwórz Mój flow</string>
+    <string name="flow_pause">Wstrzymaj Mój flow</string>
 </resources>

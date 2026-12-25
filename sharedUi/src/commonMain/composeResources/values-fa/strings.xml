@@ -331,4 +331,32 @@
         <item quantity="one">%1$d مورد</item>
         <item quantity="other">%1$d مورد</item>
     </plurals>
+    <string name="flow_title">جریان من</string>
+    <string name="flow_endless">بی‌پایان، بر پایهٔ آهنگ‌هایی که می‌شناسید.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">بی‌پایان، بر پایهٔ %1$s آهنگی که می‌شناسید.</item>
+        <item quantity="other">بی‌پایان، بر پایهٔ %1$s آهنگی که می‌شناسید.</item>
+    </plurals>
+    <string name="flow_now_playing">در حال پخش: %1$s • %2$s</string>
+    <string name="flow_preparing">در حال آماده‌سازی…</string>
+    <string name="flow_preparing_meanwhile">در حال آماده‌سازی… موسیقی شما در این فاصله ادامه دارد.</string>
+    <string name="flow_sign_in">حساب خود را متصل کنید تا از آهنگ‌هایی که دوست دارید شروع شود.</string>
+    <string name="flow_nothing_found">جریان من آهنگی پیدا نکرد. اتصال خود را بررسی کنید و دوباره امتحان کنید.</string>
+    <string name="flow_mood_all">همه</string>
+    <string name="flow_mood_calm">آرام</string>
+    <string name="flow_mood_focus">تمرکز</string>
+    <string name="flow_mood_energy">انرژی</string>
+    <string name="flow_mood_workout">ورزش</string>
+    <string name="flow_mood_party">مهمانی</string>
+    <string name="flow_share">سهم آهنگ‌های تازه</string>
+    <string name="flow_only_known">فقط آهنگ‌های آشنا</string>
+    <string name="flow_only_discoveries">فقط آهنگ‌های تازه</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">%1$d آهنگ تازه از هر ۱۰ آهنگ</item>
+        <item quantity="other">%1$d آهنگ تازه از هر ۱۰ آهنگ</item>
+    </plurals>
+    <string name="flow_known">آشنا</string>
+    <string name="flow_new">تازه</string>
+    <string name="flow_play">پخش جریان من</string>
+    <string name="flow_pause">مکث جریان من</string>
 </resources>

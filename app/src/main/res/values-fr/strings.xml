@@ -1780,4 +1780,13 @@
     <string name="connect_footer">Fonctionne sur le même réseau Wi-Fi ou Ethernet, sur le point d’accès de ce téléphone et en partage de connexion USB. Un PC associé se reconnecte tout seul, même après un redémarrage ou un changement d’adresse IP.</string>
     <string name="connect_download_pc">Télécharger BitChord pour PC</string>
     <string name="connect_download_pc_subtitle">L’app de bureau, gratuite sur GitHub</string>
+    <string name="avoid_artist">Ne plus proposer cet artiste</string>
+    <string name="suggest_artist_again">Proposer à nouveau cet artiste</string>
+    <string name="artist_avoided">%1$s ne sera plus proposé.</string>
+    <string name="artist_suggested_again">%1$s peut de nouveau être proposé.</string>
+    <string name="avoided_title">Titres et artistes écartés</string>
+    <string name="avoided_about">Mon flux, les radios automatiques et l\'accueil ne les proposent plus. Tu peux toujours les lancer toi-même.</string>
+    <string name="avoided_put_back">Remettre</string>
+    <string name="avoided_footer">La liste des artistes reste sur ce téléphone.</string>
+    <string name="avoided_empty">Rien n\'est écarté. « Je n\'aime pas » et « Ne plus proposer cet artiste », dans le menu d\'un titre, remplissent cette liste.</string>
 </resources>

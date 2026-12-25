@@ -1784,4 +1784,13 @@
     <string name="connect_footer">פועל באותה רשת Wi-Fi או Ethernet, בנקודה החמה של הטלפון ובשיתוף אינטרנט דרך USB. מחשב משויך מתחבר מחדש בעצמו, גם אחרי הפעלה מחדש או שינוי כתובת IP.</string>
     <string name="connect_download_pc">הורדת BitChord למחשב</string>
     <string name="connect_download_pc_subtitle">אפליקציית המחשב, בחינם ב-GitHub</string>
+    <string name="avoid_artist">לא להציע יותר את האמן הזה</string>
+    <string name="suggest_artist_again">להציע שוב את האמן הזה</string>
+    <string name="artist_avoided">%1$s לא יוצע יותר.</string>
+    <string name="artist_suggested_again">%1$s יכול להיות מוצע שוב.</string>
+    <string name="avoided_title">שירים ואמנים מוסתרים</string>
+    <string name="avoided_about">הזרם שלי, תחנות הרדיו האוטומטיות ודף הבית כבר לא מציעים אותם. עדיין אפשר להפעיל אותם בעצמכם.</string>
+    <string name="avoided_put_back">החזרה</string>
+    <string name="avoided_footer">רשימת האמנים נשארת בטלפון הזה.</string>
+    <string name="avoided_empty">שום דבר לא מוסתר. ״לא אוהב״ ו״לא להציע יותר את האמן הזה״ בתפריט של שיר ממלאים את הרשימה.</string>
 </resources>

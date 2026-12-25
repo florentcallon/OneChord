@@ -1751,4 +1751,13 @@
     <string name="connect_footer">Funciona en la misma red Wi-Fi o Ethernet, en el punto de acceso de este teléfono y mediante anclaje por USB. Un PC vinculado se vuelve a conectar solo, incluso tras reiniciarse o cambiar de dirección IP.</string>
     <string name="connect_download_pc">Descargar BitChord para PC</string>
     <string name="connect_download_pc_subtitle">La app de escritorio, gratis en GitHub</string>
+    <string name="avoid_artist">No sugerir más a este artista</string>
+    <string name="suggest_artist_again">Volver a sugerir a este artista</string>
+    <string name="artist_avoided">%1$s ya no se sugerirá.</string>
+    <string name="artist_suggested_again">%1$s se puede volver a sugerir.</string>
+    <string name="avoided_title">Canciones y artistas descartados</string>
+    <string name="avoided_about">Mi flujo, las radios automáticas y el inicio ya no los sugieren. Puedes seguir reproduciéndolos tú.</string>
+    <string name="avoided_put_back">Recuperar</string>
+    <string name="avoided_footer">La lista de artistas se queda en este teléfono.</string>
+    <string name="avoided_empty">No hay nada descartado. «No me gusta» y «No sugerir más a este artista», en el menú de una canción, llenan esta lista.</string>
 </resources>

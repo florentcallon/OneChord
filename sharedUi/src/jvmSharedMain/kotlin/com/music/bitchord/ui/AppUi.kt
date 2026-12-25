@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.music.bitchord.data.canvas.CanvasArtwork
 import com.music.bitchord.data.settings.LibrarySort
+import com.music.bitchord.playback.flow.FlowMood
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -14,6 +15,9 @@ import kotlinx.coroutines.flow.StateFlow
  * either way. Installed once at start, beside [com.music.bitchord.ui.player.PlayerPlatform].
  */
 interface AppUiHost {
+    /** My Flow, or null where the app has none: its card and its place in the queue are then not drawn. */
+    val flow: FlowUiHost? get() = null
+
     /** A swipe on a track row plays it next rather than adding it to the end of the queue. */
     val swipeToPlayNext: StateFlow<Boolean>
 
@@ -39,6 +43,21 @@ interface AppUiHost {
      * [artistName], for Home's Top Picks. Null as for [releaseMotion].
      */
     suspend fun artistMotion(browseId: String, artistName: String): CanvasArtwork? = null
+}
+
+/** What My Flow is asked for, for its card on Home and its place in the queue. */
+interface FlowUiHost {
+    /** The part of discoveries, from 0 to 1. */
+    val share: StateFlow<Float>
+
+    /** The [FlowMood.key] of the mood. */
+    val mood: StateFlow<String>
+
+    /** How many of the listener's own songs it draws from. */
+    val known: StateFlow<Int>
+
+    fun setShare(share: Float)
+    fun setMood(mood: FlowMood)
 }
 
 object AppUi {

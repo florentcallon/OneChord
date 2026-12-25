@@ -238,4 +238,34 @@
         <item quantity="two">%1$d פריטים</item>
         <item quantity="other">%1$d פריטים</item>
     </plurals>
+    <string name="flow_title">הזרם שלי</string>
+    <string name="flow_endless">ללא סוף, על בסיס השירים שאתם מכירים.</string>
+    <plurals name="flow_endless_from">
+        <item quantity="one">ללא סוף, על בסיס השיר שאתם מכירים.</item>
+        <item quantity="two">ללא סוף, על בסיס %1$s השירים שאתם מכירים.</item>
+        <item quantity="other">ללא סוף, על בסיס %1$s השירים שאתם מכירים.</item>
+    </plurals>
+    <string name="flow_now_playing">מתנגן עכשיו: %1$s • %2$s</string>
+    <string name="flow_preparing">בהכנה…</string>
+    <string name="flow_preparing_meanwhile">בהכנה… המוזיקה שלכם ממשיכה בינתיים.</string>
+    <string name="flow_sign_in">חברו את החשבון כדי להתחיל מהשירים שאתם אוהבים.</string>
+    <string name="flow_nothing_found">הזרם שלי לא מצא שירים. בדקו את החיבור ונסו שוב.</string>
+    <string name="flow_mood_all">הכול</string>
+    <string name="flow_mood_calm">רוגע</string>
+    <string name="flow_mood_focus">ריכוז</string>
+    <string name="flow_mood_energy">אנרגיה</string>
+    <string name="flow_mood_workout">אימון</string>
+    <string name="flow_mood_party">מסיבה</string>
+    <string name="flow_share">חלקן של התגליות</string>
+    <string name="flow_only_known">רק שירים מוכרים</string>
+    <string name="flow_only_discoveries">רק תגליות</string>
+    <plurals name="flow_discoveries">
+        <item quantity="one">תגלית אחת מתוך 10 שירים</item>
+        <item quantity="two">%1$d תגליות מתוך 10 שירים</item>
+        <item quantity="other">%1$d תגליות מתוך 10 שירים</item>
+    </plurals>
+    <string name="flow_known">מוכרים</string>
+    <string name="flow_new">תגליות</string>
+    <string name="flow_play">הפעלת הזרם שלי</string>
+    <string name="flow_pause">השהיית הזרם שלי</string>
 </resources>
