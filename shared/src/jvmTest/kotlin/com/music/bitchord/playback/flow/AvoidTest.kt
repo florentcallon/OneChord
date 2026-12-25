@@ -1,6 +1,7 @@
 package com.music.bitchord.playback.flow
 
 import com.music.bitchord.data.model.ArtistRef
+import com.music.bitchord.data.model.LikeStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -57,5 +58,27 @@ class AvoidTest {
         // Started from an avoided artist: that artist is what was asked for.
         val fromAvoided = listOf(song("1", "X"), song("2", "Y"), song("3", "X"), song("4", "Z"))
         assertEquals("134", a.trim(fromAvoided).joinToString("") { it.videoId })
+    }
+
+    @Test
+    fun aRatingMovesItsSongInAndOut() {
+        val a = Avoid().apply { setSong(song("old"), true) }
+        val changes = a.changesFrom(
+            mapOf("new" to LikeStatus.DISLIKE, "old" to LikeStatus.INDIFFERENT, "other" to LikeStatus.LIKE),
+        )
+        assertEquals(mapOf("new" to true, "old" to false), changes)
+    }
+
+    @Test
+    fun aRatingAlreadyFollowedChangesNothing() {
+        val a = Avoid().apply { setSong(song("old"), true) }
+        assertEquals(emptyMap(), a.changesFrom(mapOf("old" to LikeStatus.DISLIKE)))
+    }
+
+    /** Changing account empties the ratings in memory. The list on this device is not theirs to empty. */
+    @Test
+    fun forgottenRatingsLeaveTheListAlone() {
+        val a = Avoid().apply { setSong(song("old"), true) }
+        assertEquals(emptyMap(), a.changesFrom(emptyMap()))
     }
 }

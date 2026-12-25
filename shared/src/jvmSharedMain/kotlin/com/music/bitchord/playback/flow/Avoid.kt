@@ -1,5 +1,6 @@
 package com.music.bitchord.playback.flow
 
+import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.Song
 
 data class AvoidedArtist(val name: String, val id: String?)
@@ -62,6 +63,16 @@ class Avoid {
         val first = radio.firstOrNull() ?: return radio
         val asked = hasArtist(first)
         return radio.filter { it.videoId == first.videoId || if (asked) !hasSong(it.videoId) else !rejects(it) }
+    }
+
+    /**
+     * What this session's [ratings] change here: a song's id, and whether it
+     * is now avoided. Only a rating that is stated counts. Signing out or
+     * switching account forgets them all, and that takes nothing off this list.
+     */
+    fun changesFrom(ratings: Map<String, LikeStatus>): Map<String, Boolean> {
+        val avoided = index.songIds
+        return ratings.mapValues { it.value == LikeStatus.DISLIKE }.filter { (id, on) -> on != (id in avoided) }
     }
 
     fun text(): String = buildString {
