@@ -123,6 +123,14 @@ class FlowPlayback(
     }
 
     /**
+     * What comes next will look like a press on Next and isn't one: the current
+     * song won't play, or another was picked in the queue.
+     */
+    fun ignoreNextLeaving() {
+        if (queue.current in 0 until queue.size) noted = Noted(queue.songAt(queue.current).videoId, skipped = false)
+    }
+
+    /**
      * The listener's avoid list, at first and on every change. Disliking the
      * current song is a skip, whether or not it is then left.
      */

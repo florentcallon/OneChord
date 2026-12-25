@@ -35,4 +35,6 @@
     <!-- Other devices' listening and what this one last uploaded: Drive sync's, and re-fetched from Drive. -->
     <exclude domain="file" path="listening-peers/" />
     <exclude domain="file" path="listening-synced/" />
+    <!-- My Flow: what is listened to and disliked stays on this phone. -->
+    <exclude domain="file" path="flux/" />
 </full-backup-content>

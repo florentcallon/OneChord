@@ -1,6 +1,7 @@
 package com.music.bitchord
 
 import com.music.bitchord.ui.listenerCacheKey
+import com.music.bitchord.ui.listenerCacheKeyOf
 import com.music.bitchord.ui.listenerCacheKeysOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -24,6 +25,13 @@ class ListenerCacheScopeTest {
             listenerCacheKey("acct1", "profile1"),
             listenerCacheKey("acct2", "profile1"),
         )
+    }
+
+    @Test
+    fun `nobody signed in has no key`() {
+        assertEquals("acct1:profile1", listenerCacheKeyOf("acct1", "profile1"))
+        assertEquals(null, listenerCacheKeyOf(null, "profile1"))
+        assertEquals(null, listenerCacheKeyOf("acct1", null))
     }
 
     @Test

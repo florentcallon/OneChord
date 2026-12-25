@@ -271,6 +271,21 @@ class FlowPlaybackTest {
         assertEquals(listOf("c", "d"), queue.upcoming)
     }
 
+    /** The app moves on by itself from a song that won't play. That is nobody's opinion of it. */
+    @Test
+    fun aBrokenSongIsNotASkip() {
+        val queue = Queue(flow("a", "b", "c", "d", "e", "f", "g"))
+        test(queue) {
+            ignoreNextLeaving()
+            skip(queue)
+            settle()
+            assertEquals(emptyList(), source.notes)
+            assertEquals(0, source.calls)
+            skip(queue)
+        }
+        assertEquals(listOf("b" to false), source.notes)
+    }
+
     @Test
     fun leavingAnotherQueueChangesNothingInIt() {
         val queue = Queue(listOf(song("a"), song("b"), song("c")))

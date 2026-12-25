@@ -16,6 +16,7 @@ import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.LikeState
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.playback.ChristmasProgress
+import com.music.bitchord.playback.flow.FlowController
 import com.music.bitchord.data.TopPicks
 import com.music.bitchord.data.AppleArtistPhotos
 import com.music.bitchord.data.model.ArtistRef
@@ -1634,6 +1635,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         // Resume or roll back an account switch that died mid-flight.
         recoverPendingAccountTransition()
+        viewModelScope.launch {
+            combine(_activeAccountId, _activeProfileId, ::listenerCacheKeyOf).collect(FlowController::onListener)
+        }
         viewModelScope.launch {
             // drop(1): the current value is just the count so far, not a play.
             PlaybackTracker.registeredPlays.drop(1).collect { homeStale = true }
@@ -4107,9 +4111,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
-    private fun listenerKey(): String? = _activeAccountId.value?.let { accountId ->
-        _activeProfileId.value?.let { profileId -> listenerCacheKey(accountId, profileId) }
-    }
+    private fun listenerKey(): String? = listenerCacheKeyOf(_activeAccountId.value, _activeProfileId.value)
 
     /**
      * Drops what is cached for an account that is no longer signed in.
@@ -4237,6 +4239,10 @@ internal suspend fun <T : Any> retryingOrNull(waitsMs: LongArray, attempt: suspe
  * possible to drop one account's cached library without touching another's.
  */
 internal fun listenerCacheKey(accountId: String, profileId: String): String = "$accountId:$profileId"
+
+/** The same key, or null when nobody is signed in. */
+internal fun listenerCacheKeyOf(accountId: String?, profileId: String?): String? =
+    if (accountId == null || profileId == null) null else listenerCacheKey(accountId, profileId)
 
 /** Every cache key still holding [accountId]'s listener data. */
 internal fun listenerCacheKeysOf(keys: Collection<String>, accountId: String): List<String> =
