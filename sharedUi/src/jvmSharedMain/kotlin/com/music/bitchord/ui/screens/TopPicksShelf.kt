@@ -603,7 +603,8 @@ private const val BACKDROP_SOURCE_PX = 160
 val LocalArtworkMotion = compositionLocalOf { true }
 
 /**
- * Whether the page, or the row the artwork sits in, is being scrolled: every
+ * Whether the page, or the row the artwork sits in, is being scrolled, or the
+ * page is giving way to another: every
  * loop is a redraw each frame, and a scroll is when the page can least spare
  * one. Handed down as something to ask rather than as a value, because a
  * value would recompose everything under it as each scroll starts and again
@@ -667,11 +668,27 @@ private fun String?.whenArtworkReady(): String? = if (LocalArtworkImages.current
 @Composable
 internal fun loopPhase(periodMs: Int): State<Float> {
     val phase = remember { mutableFloatStateOf(0f) }
+    ArtworkLoop(periodMs, ARTWORK_BEAT_MS, { phase.floatValue }) { phase.floatValue = it }
+    return phase
+}
+
+/**
+ * The clock behind [loopPhase]: tells [onFrame] where the loop is, from
+ * [start] on, no more than once every [beatMs].
+ *
+ * The beats fall at the same moments for every card. Each of them redraws the
+ * page under the glass, so cards keeping their own time had the page redrawn
+ * on nearly every vsync between them.
+ */
+@Composable
+internal fun ArtworkLoop(periodMs: Int, beatMs: Long, start: () -> Float, onFrame: (Float) -> Unit) {
     val reduced by PlayerPlatform.host.settings.reduceAnimation.collectAsStateWithLifecycle()
     val running = LocalArtworkMotion.current && !reduced
     val scrolling = LocalArtworkScrolling.current
-    LaunchedEffect(running, periodMs, scrolling) {
+    val latestOnFrame by rememberUpdatedState(onFrame)
+    LaunchedEffect(running, periodMs, beatMs, scrolling) {
         if (!running) return@LaunchedEffect
+        var phase = 0f
         var last = Long.MIN_VALUE
         while (true) {
             if (scrolling()) {
@@ -681,18 +698,23 @@ internal fun loopPhase(periodMs: Int): State<Float> {
                 last = Long.MIN_VALUE
             }
             withFrameNanos { now ->
-                if (last != Long.MIN_VALUE) {
-                    phase.floatValue = (phase.floatValue + (now - last) / (periodMs * 1_000_000f)) % 1f
+                if (last == Long.MIN_VALUE) {
+                    // Asked here rather than as the effect starts: by now the
+                    // card has been drawn, and knows where it was left.
+                    phase = start()
+                } else {
+                    phase = (phase + (now - last) / (periodMs * 1_000_000f)) % 1f
+                    latestOnFrame(phase)
                 }
                 last = now
             }
-            // A nine-second breath doesn't need every vsync, and each frame of
-            // it redraws the page under the glass — see MOTION_FRAME_GAP_MS.
-            delay(MOTION_FRAME_GAP_MS)
+            delay(beatMs - System.nanoTime() / 1_000_000 % beatMs)
         }
     }
-    return phase
 }
+
+/** Thirty a second, as [MOTION_FRAME_GAP_MS] has it. The fluid's is a multiple of it. */
+internal const val ARTWORK_BEAT_MS = 33L
 
 /**
  * Keeps a card's drawn artwork as a finished picture between its own frames.
@@ -729,7 +751,7 @@ private val DiscoveryFluid = FluidPalette(
 
 @Composable
 private fun StationArt(fluid: FluidPalette, seed: Float, modifier: Modifier) =
-    FluidArt({ fluid }, { TallCard }, seed, loopPhase(FLUID_PERIOD_MS), modifier)
+    FluidArt({ fluid }, { TallCard }, seed, FLUID_PERIOD_MS, modifier)
 
 // ---- Mood for You -------------------------------------------------------------
 
@@ -901,11 +923,7 @@ private fun MoodArt(
     val cache = remember(mood) { EmblemCache() }
     val seed = mood.ordinal * 0.31f
     val layout = if (square) SquareTile else TallCardBehind
-    if (still) {
-        StillFluid(style.fluid, layout, seed, modifier)
-    } else {
-        FluidArt({ style.fluid }, { layout }, seed, loopPhase(FLUID_PERIOD_MS), modifier)
-    }
+    FluidArt({ style.fluid }, { layout }, seed, if (still) null else FLUID_PERIOD_MS, modifier)
     Canvas(if (still) modifier else modifier.then(RetainedArt)) {
         val w = size.width
         val h = size.height
@@ -1589,7 +1607,7 @@ private fun ArtistCollageArt(
 ) {
     BoxWithConstraints(modifier) {
         val seed = CollagePalettes.indexOf(palette) * 0.23f
-        FluidArt({ palette.fluid }, { TallCardBehind }, seed, loopPhase(FLUID_PERIOD_MS), Modifier.matchParentSize())
+        FluidArt({ palette.fluid }, { TallCardBehind }, seed, FLUID_PERIOD_MS, Modifier.matchParentSize())
         val w = maxWidth
         val h = maxHeight
         // Centre x, centre y (as shares of the card) and diameter (of its width).

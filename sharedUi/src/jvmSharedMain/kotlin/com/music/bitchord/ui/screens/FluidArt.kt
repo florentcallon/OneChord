@@ -3,13 +3,15 @@ package com.music.bitchord.ui.screens
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
@@ -23,6 +25,11 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The living colour behind Home's drawn cards: large soft shapes sliding over
@@ -33,7 +40,7 @@ import kotlin.math.sin
  * and needs no blur effect, which Android only has since version 12.
  */
 @Immutable
-internal class FluidPalette(
+internal data class FluidPalette(
     /** In the hollows, and at the foot of a card that ends in a caption. */
     val deep: Color,
     /** The card's own colour. */
@@ -46,7 +53,7 @@ internal class FluidPalette(
 
 /** Where a card needs the fluid quiet. Shares of its height. */
 @Immutable
-internal class FluidLayout(
+internal data class FluidLayout(
     /** The middle of the stream. */
     val streamAt: Float,
     /** From here down, no light: there is text on it. */
@@ -57,7 +64,7 @@ internal class FluidLayout(
     val light: Float = 1f,
 )
 
-/** One card's fluid, on a grid it keeps from frame to frame. */
+/** One picture of the fluid. */
 internal class FluidField(val width: Int, val height: Int) {
     val pixels = IntArray(width * height)
 
@@ -135,25 +142,89 @@ private fun mix(from: Int, to: Int, share: Float): Int {
     return 0xFF shl 24 or channel(16) or channel(8) or channel(0)
 }
 
-/** A canvas-side holder: one grid, matched to the size it is drawn at. */
-internal class FluidPainter(private val seed: Float) {
-    private var field: FluidField? = null
+/** What a picture of the fluid is of, but for the moment it was taken. */
+private data class FluidSubject(
+    val columns: Int,
+    val rows: Int,
+    val seed: Float,
+    val palette: FluidPalette,
+    val layout: FluidLayout,
+)
 
-    fun DrawScope.draw(phase: Float, palette: FluidPalette, layout: FluidLayout) {
+private class FluidPicture(val subject: FluidSubject, val phase: Float, val image: ImageBitmap)
+
+private fun FluidSubject.at(phase: Float): FluidPicture {
+    val field = FluidField(columns, rows)
+    field.paint(phase, seed, palette, layout)
+    return FluidPicture(this, phase, imageBitmapOf(field.pixels, columns, rows))
+}
+
+/**
+ * The last picture of each card, so that coming back to a page shows its cards
+ * as they were left instead of working them all out while the page opens. A
+ * few kilobytes each. Main thread only.
+ */
+private object LastPictures {
+    private val byCard = object : LinkedHashMap<Triple<Float, Int, Int>, FluidPicture>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<Triple<Float, Int, Int>, FluidPicture>) = size > 64
+    }
+
+    /** The one kept for [subject]'s card, if its colours haven't changed since. */
+    fun of(subject: FluidSubject): FluidPicture? = byCard[subject.card]?.takeIf { it.subject == subject }
+
+    fun keep(picture: FluidPicture) {
+        byCard[picture.subject.card] = picture
+    }
+
+    private val FluidSubject.card get() = Triple(seed, columns, rows)
+}
+
+/**
+ * One card's pictures. Each is worked out off the main thread and shown on the
+ * beat after; only a card that has never been drawn, or whose colours are
+ * changing, has its picture made as it is drawn.
+ */
+private class FluidPainter(private val seed: Float) {
+    private var shown by mutableStateOf<FluidPicture?>(null)
+    private var next: FluidPicture? = null
+    private var drawn: FluidPicture? = null
+    private var painting: Job? = null
+
+    /** Where the loop was when this card was last seen. */
+    val phase: Float get() = drawn?.phase ?: 0f
+
+    fun beat(phase: Float, scope: CoroutineScope) {
+        next?.let { shown = it }
+        next = null
+        val subject = drawn?.subject ?: return
+        if (painting?.isActive == true) return
+        painting = scope.launch { next = withContext(Dispatchers.Default) { subject.at(phase) } }
+    }
+
+    fun DrawScope.draw(palette: FluidPalette, layout: FluidLayout) {
         val target = IntSize(size.width.roundToInt(), size.height.roundToInt())
         if (target.width <= 0 || target.height <= 0) return
         val scale = GRID / max(size.width, size.height)
         val columns = (size.width * scale).roundToInt().coerceAtLeast(2)
         val rows = (size.height * scale).roundToInt().coerceAtLeast(2)
-        val field = field?.takeIf { it.width == columns && it.height == rows }
-            ?: FluidField(columns, rows).also { field = it }
-        field.paint(phase, seed, palette, layout)
-        drawImage(imageBitmapOf(field.pixels, columns, rows), dstSize = target, filterQuality = FilterQuality.Low)
+        val subject = FluidSubject(columns, rows, seed, palette, layout)
+        val picture = shown?.takeIf { it.subject == subject }
+            ?: drawn?.takeIf { it.subject == subject }
+            ?: LastPictures.of(subject)
+            ?: subject.at(phase)
+        if (picture !== drawn) {
+            drawn = picture
+            LastPictures.keep(picture)
+        }
+        drawImage(picture.image, dstSize = target, filterQuality = FilterQuality.Low)
     }
 }
 
 /** Points along a card's longer side. */
 private const val GRID = 56f
+
+/** Fifteen pictures a second: plenty for soft shapes that take ten to cross a card. */
+private const val FLUID_BEAT_MS = 2 * ARTWORK_BEAT_MS
 
 /** A card's fluid background. All it is given is read as it is drawn, so that a frame recomposes nothing. */
 @Composable
@@ -161,21 +232,18 @@ internal fun FluidArt(
     palette: () -> FluidPalette,
     layout: DrawScope.() -> FluidLayout,
     seed: Float,
-    phase: State<Float>,
+    /** How long the loop lasts, or null for a card that holds still and never asks for a frame. */
+    periodMs: Int?,
     modifier: Modifier = Modifier,
 ) {
     val painter = remember(seed) { FluidPainter(seed) }
-    val at by phase
+    if (periodMs != null) {
+        val scope = rememberCoroutineScope()
+        ArtworkLoop(periodMs, FLUID_BEAT_MS, { painter.phase }) { painter.beat(it, scope) }
+    }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // A layer of its own, so that a frame redraws this picture and not the text on it.
     Canvas(modifier.graphicsLayer { if (rtl) scaleX = -1f }) {
-        with(painter) { draw(at, palette(), layout()) }
+        with(painter) { draw(palette(), layout()) }
     }
 }
-
-/** The same, held still: never asks for a frame. */
-@Composable
-internal fun StillFluid(palette: FluidPalette, layout: FluidLayout, seed: Float, modifier: Modifier = Modifier) =
-    FluidArt({ palette }, { layout }, seed, StillPhase, modifier)
-
-private val StillPhase = mutableFloatStateOf(0f)
