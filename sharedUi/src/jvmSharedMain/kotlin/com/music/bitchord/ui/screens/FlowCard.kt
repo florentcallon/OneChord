@@ -168,7 +168,7 @@ internal fun FlowCard(state: FlowCardState, host: FlowUiHost) {
             layout = { FluidLayout(streamAt = STREAM_TOP.toPx() / size.height, calmFrom = HEADER_TOP.toPx() / size.height, light = 1.5f) },
             seed = FLOW_SEED,
             // It breathes slower while the flow is quiet.
-            phase = loopPhase(if (state.stage == FlowStage.PLAYING) PLAYING_PERIOD_MS else RESTING_PERIOD_MS),
+            periodMs = if (state.stage == FlowStage.PLAYING) PLAYING_PERIOD_MS else RESTING_PERIOD_MS,
             modifier = Modifier.matchParentSize(),
         )
         FlowCardContent(state, host, colors, tint.eyebrow)
