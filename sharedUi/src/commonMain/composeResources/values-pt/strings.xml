@@ -264,5 +264,6 @@
     <string name="flow_known">Conhecidas</string>
     <string name="flow_new">Descobertas</string>
     <string name="flow_play">Tocar Meu fluxo</string>
+    <string name="flow_open_list">Abrir a fila</string>
     <string name="flow_pause">Pausar Meu fluxo</string>
 </resources>

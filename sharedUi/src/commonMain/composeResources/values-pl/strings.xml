@@ -270,5 +270,6 @@
     <string name="flow_known">Znane</string>
     <string name="flow_new">Odkrycia</string>
     <string name="flow_play">Odtwórz Mój flow</string>
+    <string name="flow_open_list">Otwórz kolejkę</string>
     <string name="flow_pause">Wstrzymaj Mój flow</string>
 </resources>

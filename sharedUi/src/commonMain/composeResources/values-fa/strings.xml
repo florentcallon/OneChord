@@ -358,5 +358,6 @@
     <string name="flow_known">آشنا</string>
     <string name="flow_new">تازه</string>
     <string name="flow_play">پخش جریان من</string>
+    <string name="flow_open_list">باز کردن صف پخش</string>
     <string name="flow_pause">مکث جریان من</string>
 </resources>

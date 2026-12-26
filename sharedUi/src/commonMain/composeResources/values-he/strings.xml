@@ -267,5 +267,6 @@
     <string name="flow_known">מוכרים</string>
     <string name="flow_new">תגליות</string>
     <string name="flow_play">הפעלת הזרם שלי</string>
+    <string name="flow_open_list">פתיחת תור ההשמעה</string>
     <string name="flow_pause">השהיית הזרם שלי</string>
 </resources>

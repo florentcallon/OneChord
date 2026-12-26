@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import kotlin.test.Test
@@ -295,6 +296,25 @@ class FlowPlaybackTest {
     }
 
     // ── The settings ────────────────────────────────────────────────────────
+
+    /** The screens only change the settings: the queue has to follow by itself, whoever changed them. */
+    @Test
+    fun theQueueFollowsTheSettings() {
+        val queue = Queue(flow("a", "b", "c", "d"))
+        val share = MutableStateFlow(0.4f)
+        val mood = MutableStateFlow("tout")
+        test(queue) {
+            follow(share, mood)
+            settle()
+            assertEquals(listOf("b", "c", "d"), queue.upcoming)
+            share.value = 1f
+            settle()
+            assertEquals(listOf("b") + (1..6).map { "n$it" }, queue.upcoming)
+            mood.value = "calme"
+            settle()
+            assertEquals((7..12).map { "n$it" }, queue.upcoming)
+        }
+    }
 
     @Test
     fun anotherShareKeepsTheNextSong() {

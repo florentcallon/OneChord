@@ -264,5 +264,6 @@
     <string name="flow_known">जाने-पहचाने</string>
     <string name="flow_new">नई खोजें</string>
     <string name="flow_play">मेरा फ़्लो चलाएँ</string>
+    <string name="flow_open_list">कतार खोलें</string>
     <string name="flow_pause">मेरा फ़्लो रोकें</string>
 </resources>

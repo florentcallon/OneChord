@@ -261,5 +261,6 @@
     <string name="flow_known">รู้จักแล้ว</string>
     <string name="flow_new">เพลงใหม่</string>
     <string name="flow_play">เล่นโฟลว์ของฉัน</string>
+    <string name="flow_open_list">เปิดคิว</string>
     <string name="flow_pause">หยุดโฟลว์ของฉันชั่วคราว</string>
 </resources>

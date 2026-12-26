@@ -14,6 +14,7 @@ import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.model.withoutVideos
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.playback.PlayerDeepLink
 import com.music.bitchord.playback.PlayerState
 import com.music.bitchord.playback.beginRadioQueue
 import com.music.bitchord.playback.commitRadioQueue
@@ -56,10 +57,13 @@ fun rememberFlowCard(
     // The launch under way, if any: a second one takes over from the first.
     var starting by remember { mutableStateOf<Any?>(null) }
     var nothingFound by remember { mutableStateOf(false) }
+    // The card was tapped, not only its play button: the list opens as soon as there is one.
+    var listWanted by remember { mutableStateOf(false) }
     val queued = remember(player.queue) { player.queue.isFlow() }
     val playing = player.isPlaying
 
-    fun start() {
+    fun start(openList: Boolean = false) {
+        listWanted = openList
         if (latestController == null || refusedByHost()) return
         val stillWanted = newRequest()
         val launch = Any()
@@ -78,6 +82,7 @@ fun rememberFlowCard(
                     target.beginRadioQueue()
                     target.playSongs(songs, 0)
                     target.commitRadioQueue()
+                    if (listWanted) PlayerDeepLink.requestQueue()
                 }
             } finally {
                 if (starting === launch) starting = null
@@ -89,6 +94,13 @@ fun rememberFlowCard(
         stage = flowStage(signedIn, queued, playing, starting != null, nothingFound),
         song = player.song,
         onToggle = { if (queued) onPlayPause() else start() },
+        onOpen = {
+            when {
+                starting != null -> listWanted = true
+                queued -> PlayerDeepLink.requestQueue()
+                else -> start(openList = true)
+            }
+        },
         onMood = { mood: FlowMood ->
             AppSettings.setFlowMood(mood.key)
             // In a flow, the service draws the rest of the queue again by itself.
