@@ -385,6 +385,7 @@ import com.music.bitchord.data.toGroup
 import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.data.settings.LocalMusicSort
 import com.music.bitchord.ui.screens.HomeScreen
+import com.music.bitchord.ui.screens.LocalArtworkScrolling
 import com.music.bitchord.ui.screens.MixesScreen
 import com.music.bitchord.ui.screens.LibraryGridPage
 import com.music.bitchord.ui.screens.usesSpotifyStylePage
@@ -4081,7 +4082,11 @@ private fun BitChordApp(
                         // the background, or this page on its way out: each frame of
                         // them redraws the page under the glass, for nobody.
                         val barsMotion = artworkMotion && transition.targetState == EnterExitState.Visible
-                        CompositionLocalProvider(LocalPlayingBarsMotion provides barsMotion) {
+                        CompositionLocalProvider(
+                            LocalPlayingBarsMotion provides barsMotion,
+                            // Home's artwork waits for the page change to be over.
+                            LocalArtworkScrolling provides remember(transition) { { transition.isRunning } },
+                        ) {
                             if (destination is AppDestination.Tab) {
                                 pageContent()
                             } else {
